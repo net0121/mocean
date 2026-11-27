@@ -1,13 +1,4 @@
-/* =============================================================================
-   water.js — everything that makes the water feel alive:
-     • current(x, y, t)   slow, swirling ocean currents (nudges player, fish, plankton)
-     • light shafts       animated sun rays that fade with depth and daylight
-     • marine snow        parallax plankton that drifts with the current
-     • swim wake          a fading ribbon behind the fish when it moves fast
-     • sand kicks         puffs of sand when you scrape the seafloor
-     • depth vignette     the view closes in and darkens as you dive
-   Loaded before game.js. game.js calls MoceanWater(ctx).
-   ============================================================================= */
+/* Loaded before game.js. game.js calls MoceanWater(ctx). */
 (function(global){
 "use strict";
 
@@ -19,7 +10,7 @@ global.MoceanWater = function(ctx){
   const isInverted = ctx.isInverted || (()=> false);
   const invSurfaceY = ctx.invSurfaceY || 0;
 
-  /* ------------------------------------------------------------ currents */
+  /* currents */
 
   function current(x, y, t){
     const depthK = clamp(y/1500, 0, 1) * (1 - clamp((y - 6500)/1500, 0, 1)) * 0.8 + 0.2;   // strongest mid-water
@@ -29,7 +20,7 @@ global.MoceanWater = function(ctx){
     };
   }
 
-  /* -------------------------------------------------------------- layers */
+  /* layers */
 
   const motesG = new PIXI.Graphics();
   const trailG = new PIXI.Graphics();
@@ -51,7 +42,7 @@ global.MoceanWater = function(ctx){
   const vignette = new PIXI.Sprite(PIXI.Texture.from(vc));
   app.stage.addChild(vignette);
 
-  /* -------------------------------------------------------- marine snow */
+  /* marine snow */
 
   const motes = [];
   for(let i=0;i<110;i++) motes.push({ u:Math.random(), v:Math.random(), z:0.25 + Math.random()*0.75, ph:rand(0,6.3), r:rand(0.6,1.8) });
@@ -72,7 +63,7 @@ global.MoceanWater = function(ctx){
     }
   }
 
-  /* --------------------------------------------------------- light rays */
+  /* light rays */
 
   // each shaft is one sprite with a baked gradient (soft sides, fades out downward). The old version stacked
   // 5 hard-edged polygons per shaft whose edges didn't meet, which drew visible stair-step lines.
@@ -115,7 +106,7 @@ global.MoceanWater = function(ctx){
     }
   }
 
-  /* ---------------------------------------------------------- swim wake */
+  /* swim wake */
 
   const trail = [];
   let sandP = [];
@@ -151,7 +142,7 @@ global.MoceanWater = function(ctx){
     sandP = sandP.filter(p => p.life > 0);
   }
 
-  /* ---------------------------------------------------------------- tick */
+  /* tick */
 
   function update(dt, now, speed){
     const W = app.screen.width, H = app.screen.height;
