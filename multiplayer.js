@@ -1,5 +1,4 @@
-/* =============================================================================
-   multiplayer.js — optional online multiplayer for mocean.
+/*  SAM STAY AWAY FROM THIS ONE (I gotchu)
 
      • connects to server.js over a WebSocket (only after you press Play, and only if enabled)
      • other players appear as fish in the same ocean, with smooth interpolation
@@ -10,8 +9,7 @@
    Only *players* are shared. Creatures, XP, caves and the day/night clock stay local to each
    client, so the game plays exactly the same with multiplayer off or the server unreachable.
 
-   Loaded before game.js. game.js calls MoceanMultiplayer(ctx).
-   ============================================================================= */
+   Loaded before game.js. game.js calls MoceanMultiplayer(ctx). */
 (function(global){
 "use strict";
 
@@ -30,7 +28,7 @@ function hueOf(name){ let h = 0; for(let i = 0; i < name.length; i++) h = (h*31 
 global.MoceanMultiplayer = function(ctx){
   const { app, world, player, view, creaturesLayer, drawFishShape, lerpAngle, clamp, look } = ctx;
 
-  /* ------------------------------------------------------------ settings */
+  /* settings */
 
   const cfg = { enabled:true, name:'', tags:true, server:'', devKey:'0121' };
   try{ Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); }catch(err){}
@@ -50,13 +48,13 @@ global.MoceanMultiplayer = function(ctx){
     return { http, ws: http.replace(/^http/i, 'ws') };
   }
 
-  /* --------------------------------------------------------------- state */
+  /* state */
 
   let started = false, ws = null, connected = false, myId = null, online = 0;
   let retryTimer = null, retries = 0, lastSend = 0, lastKey = '', lastPing = 0, ping = null;
   const remotes = new Map();
 
-  /* ------------------------------------------------------------ DOM bits */
+  /* DOM bits */
 
   const $ = (id)=> document.getElementById(id);
   const titleCountEl = $('online-count'), titleTextEl = $('online-text');
@@ -101,7 +99,7 @@ global.MoceanMultiplayer = function(ctx){
 
   function sysLine(text){ ctx.print(text, 'info'); feedAdd('', text, 'sys'); }
 
-  /* ---------------------------------------------------------- PIXI layers */
+  /* PIXI layers */
 
   const remoteLayer = new PIXI.Container();               // other fish live just above the creatures
   world.addChildAt(remoteLayer, world.getChildIndex(creaturesLayer) + 1);
@@ -165,7 +163,7 @@ global.MoceanMultiplayer = function(ctx){
     o.bubble.alpha = clamp(left/600, 0, 1);
   }
 
-  /* ----------------------------------------------------- remote players */
+  /* remote players */
 
   function addRemote(p){
     if(p.id === myId || remotes.has(p.id)) return;
@@ -205,7 +203,7 @@ global.MoceanMultiplayer = function(ctx){
     r.tag.style.fill = tagColor(name);
   }
 
-  /* ----------------------------------------------------------- network */
+  /* network */
 
   function send(obj){ if(ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
 
@@ -295,7 +293,7 @@ global.MoceanMultiplayer = function(ctx){
     }
   }
 
-  /* ------------------------------------------------- title-screen counter */
+  /* title-screen counter */
 
   async function poll(){
     if(started) return;
@@ -314,7 +312,7 @@ global.MoceanMultiplayer = function(ctx){
   poll();
   setInterval(poll, 8000);
 
-  /* ------------------------------------------------------- options wiring */
+  /* options wiring */
 
   if(enabledEl){ enabledEl.checked = cfg.enabled; enabledEl.addEventListener('change', ()=> setEnabled(enabledEl.checked)); }
   if(tagsEl){ tagsEl.checked = cfg.tags; tagsEl.addEventListener('change', ()=>{ cfg.tags = tagsEl.checked; saveCfg(); }); }
@@ -347,7 +345,7 @@ global.MoceanMultiplayer = function(ctx){
     if(started){ disconnect(); retries = 0; connect(); } else poll();
   }
 
-  /* -------------------------------------------------------------- update */
+  /* update */
 
   function update(dt, now){
     setHud();
@@ -419,7 +417,7 @@ global.MoceanMultiplayer = function(ctx){
     }
   }
 
-  /* ------------------------------------------------------------ commands */
+  /* commands */
 
   // returns [[text, class], ...] like dungeons.command()
   function command(cmd, args){
