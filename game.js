@@ -156,7 +156,6 @@ function floorY(x){
     + Math.sin(x*0.05+7)*9;
 }
 
-// Water is always noticeably darker than the sky above it, and gets darker quickly with depth
 const DEPTH_STOPS = [
   {stop:0.00, color:[30,120,168]},
   {stop:0.06, color:[22,98,146]},
