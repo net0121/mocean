@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /* =============================================================================
-   server.js — the mocean multiplayer server.
+  NO SAM INVOLVED
 
      npm install
      npm start                 (http://localhost:3000)
 
-   • serves the game files in this folder (so you can just open http://localhost:3000)
-   • GET  /online      -> { "online": 3, "max": 100 }   (the title screen reads this)
-   • WS   /            -> the game connects here after you press Play
+    serves the game files in this folder (so you can just open http://localhost:3000)
+    GET  /online      -> { "online": 3, "max": 100 }   (the title screen reads this)
+    WS   /            -> the game connects here after you press Play
 
    It only relays players' positions and chat; it knows nothing about creatures, XP or caves.
 
