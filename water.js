@@ -4,7 +4,7 @@
 
 global.MoceanWater = function(ctx){
   const { app, world, player, view, creaturesLayer, getDaylight, rand, clamp, inCave } = ctx;
-  // optional hooks so the upturned sea (see sky.js) gets the same underwater treatment
+  // optional hooks so the upturned sea (sky.js) gets the same underwater treatment
   const isWet = ctx.isWet || (()=> player.y > 0);
   const waterDepth = ctx.waterDepth || (()=> player.y);
   const isInverted = ctx.isInverted || (()=> false);
@@ -27,7 +27,7 @@ global.MoceanWater = function(ctx){
   const sandG = new PIXI.Graphics();
   world.addChildAt(trailG, world.getChildIndex(creaturesLayer));
   world.addChild(sandG);
-  const above = app.stage.getChildIndex(world) + 1;      // draw over the world, under the HUD-ish overlays
+  const above = app.stage.getChildIndex(world) + 1;      // draw over the world, under the HUDish overlays
   app.stage.addChildAt(motesG, above);
 
   const vc = document.createElement('canvas');
