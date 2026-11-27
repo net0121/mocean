@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 
-/* ============================= PIXI SETUP ============================= */
+/* PIXI SETUP */
 
 const app = new PIXI.Application({
   resizeTo: window,
@@ -27,7 +27,7 @@ world.addChild(terrainG);
 world.addChild(bubblesG);
 world.addChild(creaturesLayer);
 
-// Overworld boss landmark: the Loch Ness Monster, hidden until the player approaches its region.
+// Overworld boss landmark
 const lochNessG = new PIXI.Graphics();
 world.addChild(lochNessG);
 const lochNessLabel = new PIXI.Text('LOCH NESS MONSTER', {fontFamily:'Roboto Mono, monospace',fontSize:18,fill:0x9be8ff,stroke:0x07151e,strokeThickness:4,fontWeight:'bold',letterSpacing:2});
@@ -43,7 +43,7 @@ function updateLochNess(dt){
   let tx = 0, ty = 0;
   if(dist < LOCH_AGGRO && dist > 1 && player.y > 120){          // hunts you while you're in the sea
     tx = dx/dist*LOCH_SPEED; ty = dy/dist*LOCH_SPEED;
-  } else {                                                        // lost you: drift back home
+  } else {
     const hx = LOCH_NESS_X - lochX, hy = LOCH_NESS_Y - lochY, hd = Math.hypot(hx, hy);
     if(hd > 40){ tx = hx/hd*LOCH_SPEED*0.5; ty = hy/hd*LOCH_SPEED*0.5; }
   }
@@ -65,9 +65,8 @@ function drawLochNess(now){
   if(!visible) return;
   const bob=Math.sin(now*0.0018)*18, pulse=0.45+0.25*Math.sin(now*0.003);
   const g=lochNessG, f=lochFace;
-  g.x=lochX; g.y=lochY+bob; g.scale.x=f;           // drawn around its own origin, so it can swim and turn
+  g.x=lochX; g.y=lochY+bob; g.scale.x=f;
   const x=0, y=0;
-  // Long serpentine body and three humps, then a raised neck and small horned head.
   g.lineStyle(22,0x164b5b,0.95);
   g.moveTo(x-300,y+45);
   g.bezierCurveTo(x-230,y-45,x-160,y+75,x-85,y+15);
@@ -92,7 +91,7 @@ const playerG = new PIXI.Graphics();
 app.stage.addChild(playerG);
 app.stage.eventMode = 'static';
 
-/* ============================= HELPERS ============================= */
+/* HELPERS */
 
 function rand(a,b){ return a + Math.random()*(b-a); }
 function randi(a,b){ return Math.floor(rand(a,b+1)); }
@@ -119,20 +118,19 @@ function rgbToHex(c){ return (c[0]<<16) + (c[1]<<8) + c[2]; }
 function rgbToCss(c){ return `rgb(${c[0]},${c[1]},${c[2]})`; }
 
 const ROUND = { cap: PIXI.LINE_CAP.ROUND, join: PIXI.LINE_JOIN.ROUND };
-const Bio = MoceanBiomes;      // sea biomes (see biomes.js)
+const Bio = MoceanBiomes;      // sea biomes (biomes.js)
 
-/* ============================= WORLD ============================= */
+/* WORLD */
 
 const SURFACE_Y = 0;
 const WORLD_TOP_MARGIN = 40;
 const AIR_HEIGHT = 600;
-const SkyC = MoceanSky.C;                         // altitude map of the sky + upturned sea (see sky.js)
-const INV_SURFACE_Y = SkyC.INV_SURFACE_Y;       // surface of the upside-down sea, far above the waves
+const SkyC = MoceanSky.C;
+const INV_SURFACE_Y = SkyC.INV_SURFACE_Y;
 const SPACE_Y = SkyC.SPACE_Y;                    // top of the upturned sea's rock crust: deep space begins above it
 // the upturned sea's rocky ceiling mirrors the real seafloor's shape
 const invFloorY = (x)=> SkyC.INV_FLOOR_Y - (floorY(x) - 8000);
-// wet = inside the real sea (below y=0) or inside the upturned sea (above its surface)
-// (the shafts through the rock crust, the star rifts, are water-filled too; above the crust is space)
+
 function isWet(y){ return y >= SURFACE_Y || (y <= INV_SURFACE_Y && y > SPACE_Y); }
 function waterDepthPx(){ return !isWet(player.y) ? 0 : (player.y >= SURFACE_Y ? player.y : INV_SURFACE_Y - player.y); }
 const GRAVITY = 0.15;
@@ -185,8 +183,8 @@ function colorAtDepthFraction(f){
   return DEPTH_STOPS[DEPTH_STOPS.length-1].color;
 }
 
-/* ============================= DEBUG MODE ============================= */
-
+/* DEBUG MODE */
+// ADD MORE FEATURES
 let debugMode = false;
 const debugDisplay = document.createElement('div');
 debugDisplay.id = 'debug-display';
@@ -240,12 +238,12 @@ function updateDebugDisplay(){
   `;
 }
 
-/* ============================= GAME / UI STATE ============================= */
+/* GAME / UI STATE */
 
 let gameStarted = false;
 let commandOpen = false;
 
-/* ============================= INPUT ============================= */
+/* INPUT */
 
 const keys = { up:false, down:false, left:false, right:false, space:false };
 
@@ -288,9 +286,9 @@ window.addEventListener('keyup', (e)=>{
   }
 });
 
-/* ============================= HOLD-TO-SWIM TOUCH CONTROLS ============================= */
+/* TOUCH CONTROLS */
 
-// Touch and hold anywhere: the fish swims toward your finger (relative to where the fish is on screen).
+// Touch and hold anywhere: the fish swims toward your finger (to where the fish is on screen).
 const touchArea = document.getElementById('touch-area');
 const touchHintEl = document.querySelector('.touch-hint');
 let touchActive = false;
@@ -356,7 +354,6 @@ function handleTouchEnd(e){
 
 const jumpButtonEl = document.getElementById('jump-button');
 if(jumpButtonEl){
-  // holding the button keeps "space" down: auto-fires bubbles in caves, glides with Sea Wings
   const releaseJump = ()=>{ keys.space = false; };
   jumpButtonEl.addEventListener('pointerdown', (e)=>{ e.preventDefault(); keys.space = true; tryJump(); });
   jumpButtonEl.addEventListener('pointerup', releaseJump);
@@ -371,11 +368,10 @@ touchArea.addEventListener('touchcancel', handleTouchEnd, {passive:false});
 
 function updateTouchInput(){
   if(!touchActive) return;
-  // direction from the fish (where it is drawn on screen) to the finger; re-read every frame so it keeps up as you move
   const fx = app.screen.width/2 + view.ox, fy = app.screen.height/2 + player.bob + view.oy;
   const dx = touchCurrentX - fx, dy = touchCurrentY - fy;
   const len = Math.hypot(dx, dy);
-  if(len < 18){ keys.left = keys.right = keys.up = keys.down = false; return; }   // finger right on the fish: coast
+  if(len < 18){ keys.left = keys.right = keys.up = keys.down = false; return; }
   const nx = dx/len, ny = dy/len, t = 0.38;
   keys.right = nx > t;
   keys.left = nx < -t;
@@ -383,7 +379,7 @@ function updateTouchInput(){
   keys.up = ny < -t;
 }
 
-/* ============================= FULLSCREEN ============================= */
+/* FULLSCREEN */
 
 const fsBtn = document.getElementById('fullscreen-button');
 const fsRoot = document.documentElement;
@@ -413,7 +409,7 @@ if(fsBtn){
   }
 }
 
-/* ============================= CREATURE HOVER TOOLTIP ============================= */
+/* CREATURE HOVER TOOLTIP */
 
 const tooltipEl = document.getElementById('creature-tooltip');
 const mouseScreen = { x: 0, y: 0 };
@@ -447,8 +443,6 @@ function attachHoverLabel(g, label, hitRadius){
   g._hoverR = hitRadius;
 }
 
-// Hover is tested by hand every frame (not through Pixi's event system) so it works while creatures
-// drift under a still cursor, never gets stuck, and can also be driven by a tap on touch screens.
 let mouseSeen = false, touchHideTimer = null;
 window.addEventListener('pointermove', ()=>{ mouseSeen = true; });
 window.addEventListener('pointerdown', (e)=>{
@@ -477,7 +471,7 @@ function refreshOceanHover(){
 }
 
 
-/* ============================= PLAYER ============================= */
+/* PLAYER */
 
 const JUMP_POWER = 13;      // upward launch speed when pressing Space underwater
 const JUMP_COOLDOWN = 55;   // frames (~0.9s)
@@ -690,7 +684,7 @@ function updatePlayer(dt){
   return speed;
 }
 
-/* ============================= PROGRESSION (XP / LEVELS) ============================= */
+/* XP AND LEVELS */
 
 const SAVE_KEY = 'mocean.progress.v1';
 const progress = { level: 1, xp: 0 };
@@ -785,9 +779,9 @@ function resetProgress(){
   applyLevelStats(); updateXPUI(); saveProgress();
 }
 
-/* ---- eating ---- */
+/* eating */
 
-// Fish the player can eat, the XP they give, and the level needed to swallow them
+// Fish the player can eat, the XP they give, and the level needed to swallow them (gotta add all of them later)
 const EDIBLE = {
   school:     { xp: 6,  minLevel: 1 },
   parrotfish: { xp: 14, minLevel: 2 },
@@ -863,7 +857,7 @@ loadProgress();
 applyLevelStats();
 updateXPUI();
 
-/* ============================= BUBBLES ============================= */
+/* BUBBLES */
 
 let bubbles = [];
 const BUBBLE_POP_FRAMES = 9;
@@ -952,10 +946,9 @@ function redrawBubbles(){
     const sq = Math.sin(bn*0.009*b.wobSpeed + b.wobble)*0.11;   // bubbles wobble between tall and wide
     bubblesG.lineStyle(1.2, 0xdff6ff, a);
     bubblesG.drawEllipse(b.x, b.y, b.r*(1 + sq), b.r*(1 - sq));
-    if(b.r > 2.2){                                              // glint arc + tiny reflection dot
+    if(b.r > 2.2){
       bubblesG.lineStyle(1, 0xffffff, Math.min(1, a*1.3));
-      // arc() continues from the pen's last position, which drew stray lines to other bubbles (and to popped ones
-      // up at the surface): start a fresh sub-path at the arc's first point
+
       bubblesG.moveTo(b.x + Math.cos(Math.PI*1.1)*b.r*0.66, b.y + Math.sin(Math.PI*1.1)*b.r*0.66);
       bubblesG.arc(b.x, b.y, b.r*0.66, Math.PI*1.1, Math.PI*1.55);
       bubblesG.lineStyle(0);
@@ -966,7 +959,7 @@ function redrawBubbles(){
   }
 }
 
-/* ============================= SURFACE SPLASHES ============================= */
+/* SURFACE SPLASHES */
 
 let splashes = [];
 function spawnSplash(x, y){
@@ -998,7 +991,7 @@ function redrawSplashes(){
   }
 }
 
-/* ============================= CREATURES (see fish.js) ============================= */
+/* CREATURES (fish.js) */
 
 const Fish = MoceanFish({
   creaturesLayer, rand, randi, clamp, lerp, lerpAngle, ROUND,
@@ -1009,7 +1002,7 @@ const {
   drawFishShape, SHARK_COLORS, schools, spawnSchool, updateSchool, destroySchool, spawnJellyfish, updateJelly, spawnCrab, updateCrab, spawnTurtle, updateTurtle, spawnShark, updateShark, spawnOctopus, updateOctopus, spawnSeahorse, updateSeahorse, spawnStingray, updateStingray, spawnEel, updateEel, spawnStarfish, updateStarfish, spawnSeaUrchin, updateSeaUrchin, spawnPufferfish, updatePufferfish, spawnMantaRay, updateMantaRay, spawnSquid, updateSquid, spawnAnglerfish, updateAnglerfish, spawnNarwhal, updateNarwhal, spawnHammerhead, updateHammerhead, spawnIsopod, updateIsopod, spawnLionfish, updateLionfish, spawnCuttlefish, updateCuttlefish, spawnParrotfish, updateParrotfish, spawnBlobfish, updateBlobfish, spawnSeaDragon, updateSeaDragon, spawnWhale, updateWhale, spawnDolphin, updateDolphin, spawnSwordfish, updateSwordfish, spawnNautilus, updateNautilus, spawnSeaSnake, updateSeaSnake, spawnSunfish, updateSunfish, spawnDumboOctopus, updateDumboOctopus, spawnGoblinShark, updateGoblinShark, spawnOarfish, updateOarfish, spawnManatee, updateManatee, spawnPrismKoi, updatePrismKoi, spawnCloudray, updateCloudray, spawnStarwhale, updateStarwhale
 } = Fish;
 
-/* ============================= NPC MANAGER ============================= */
+/* NPC MANAGER */
 
 let npcs = [];
 const SPAWN_RADIUS_MIN = 700;
@@ -1180,14 +1173,11 @@ function updateNPCs(dt){
   }
 }
 
-/* ============================= SEAFLOOR & DECOR ============================= */
+/* SEAFLOOR & DECOR */
 
 function drawSeafloorAndDecor(time){
   terrainG.clear();
 
-  // cover exactly what the camera sees (incl. look-ahead offset), plus margin, all the way to the screen bottom
-  // snapped to a fixed 24px grid (STRIP) so strip seams, ripples and the crest line stay put in world space
-  // instead of crawling along with the camera (that crawl is what showed up as flickering vertical lines)
   const left = Math.floor((-world.x - 100)/24)*24;
   const right = Math.ceil((-world.x + app.screen.width + 100)/24)*24;
   const bottom = -world.y + app.screen.height + 200;
@@ -1195,8 +1185,7 @@ function drawSeafloorAndDecor(time){
   const firstCell = Math.floor(left/cellSize) - 1;
   const lastCell = Math.floor(right/cellSize) + 1;
 
-  // layered sand: each band follows the floor contour but sits deeper and darker, down past the screen edge.
-  // drawn in thin strips so the colour can change smoothly from one biome to the next
+  // layered sand
   const BAND_OFFS = [0, 34, 96, 210, 420], STRIP = 24;
   const bandEdge = (wx, off)=> floorY(wx) + off + Math.sin(wx*0.013 + off)*off*0.06;
   BAND_OFFS.forEach((off, bi)=>{
@@ -1266,7 +1255,7 @@ function hslToHex(h,s,l){
   return rgbToHex([Math.round(r*255),Math.round(g*255),Math.round(b*255)]);
 }
 
-/* ============================= SURFACE LINE ============================= */
+/* SURFACE LINE */
 
 function drawSurfaceLine(time){
   surfaceG.clear();
@@ -1281,7 +1270,7 @@ function drawSurfaceLine(time){
   }
 }
 
-/* ============================= WATER OVERLAY EFFECTS ============================= */
+/* WATER OVERLAY EFFECTS */
 
 function drawWaterOverlay(time){
   waterOverlayG.clear();
@@ -1320,7 +1309,7 @@ function drawWaterOverlay(time){
   }
 }
 
-/* ============================= SKY + WATER BACKGROUND ============================= */
+/* SKY n WATER BACKGROUND */
 
 const waterBg = document.getElementById('water-bg');
 
@@ -1409,14 +1398,14 @@ function updateWaterBackground(now){
   waterBg.style.background = `linear-gradient(to bottom, ${stops.join(', ')})`;
 }
 
-/* ============================= DAY/NIGHT CLOCK ============================= */
+/* CLOCK */
 
 const clockEl = document.getElementById('daynight-clock');
 
 // Fast 24-hour clock: 120 seconds real time = 24 game hours
 function updateClock(){
   const cycleTime = getCycleTime(performance.now());
-  // cycleTime is 0..1, map to 0..24 hours
+  // cycleTime is 0.1, map to 0.24 hours
   const totalHours = cycleTime * 24;
   const hours = Math.floor(totalHours);
   const minutes = Math.floor((totalHours - hours) * 60);
@@ -1425,7 +1414,7 @@ function updateClock(){
   clockEl.textContent = timeStr;
 }
 
-/* ============================= OPTIONS ============================= */
+/* OPTIONS */
 
 const options = {
   volume: 1.0,
@@ -1434,7 +1423,7 @@ const options = {
   showHints: true
 };
 
-/* ============================= AUDIO ============================= */
+/* AUDIO */
 
 let audioCtx = null;
 let masterGain = null;
@@ -1506,9 +1495,6 @@ function setVolume(v){
   if(lotanMusicAudio) lotanMusicAudio.volume = options.volume;
 }
 
-// CODE-ONLY music setting for Dungeon 35.
-// To replace the track, edit this URL in game.js to a direct MP3/OGG/WAV URL
-// (or a local path such as "assets/lotan-final-boss.mp3"). No in-game setting is exposed.
 const LOTAN_BOSS_MUSIC_URL = '';
 let lotanMusicAudio = null;
 function stopLotanMusic(){
@@ -1528,7 +1514,7 @@ function startLotanMusic(){
 window.MoceanFinalMusicStart = startLotanMusic;
 window.MoceanFinalMusicStop = stopLotanMusic;
 
-/* ============================= TITLE SCREEN / OPTIONS WIRING ============================= */
+/* TITLE SCREEN / OPTIONS */
 
 const titleScreenEl = document.getElementById('title-screen');
 const optionsScreenEl = document.getElementById('options-screen');
@@ -1620,7 +1606,7 @@ showHintsCheckboxEl.addEventListener('change', (e)=>{
 
 playerG.visible = false;
 
-/* ============================= COMMAND PROMPT ============================= */
+/* COMMAND PROMPT */
 
 const commandPromptEl = document.getElementById('command-prompt');
 const commandOutputEl = document.getElementById('command-output');
@@ -1913,7 +1899,7 @@ window.addEventListener('keydown', (e)=>{
   }
 });
 
-/* ============================= HUD ============================= */
+/* HUD */
 
 const depthValEl = document.getElementById('depthVal');
 
@@ -1950,7 +1936,7 @@ function updateHUD(){
   }
 }
 
-/* ============================= CAVES & ABILITIES (see dungeons.js) ============================= */
+/* CAVES & ABILITIES (dungeons.js) */
 
 const water = MoceanWater({
   app, world, player, view, creaturesLayer, getDaylight, rand, clamp,
@@ -1973,7 +1959,7 @@ const dungeons = MoceanDungeons({
   }
 });
 
-/* ============================= SKY, SUN & MOON, UPTURNED SEA (see sky.js) ============================= */
+/* SKY, SUN & MOON, UPTURNED SEA (sky.js) */
 
 function getMouth(){
   const formSize = player.size * dungeons.look().size;
@@ -1991,7 +1977,7 @@ const sky = MoceanSky({
   isStarted: ()=> gameStarted, ROUND
 });
 
-/* ============================= ONLINE MULTIPLAYER (see multiplayer.js) ============================= */
+/* ONLINE MULTIPLAYER (multiplayer.js) */
 
 const mp = MoceanMultiplayer({
   app, world, player, view, creaturesLayer, drawFishShape, lerpAngle, clamp,
@@ -2002,7 +1988,7 @@ const mp = MoceanMultiplayer({
   print: (text, cls)=> printLine(text, cls)
 });
 
-/* ============================= MAIN LOOP ============================= */
+/* MAIN LOOP */
 
 let bubbleSpawnTimer = 0;
 
@@ -2066,7 +2052,7 @@ app.ticker.add((rawDt)=>{
   dungeons.update(dt);
   if(!dungeons.active && lochNessEncounterStarted){
     lochNessEncounterStarted=false;
-    lochNessCd = 300;                       // ~5 s grace so you can't be instantly re-grabbed
+    lochNessCd = 300;                       // ~5s grace so you can't be chained
     if(window.MoceanLochNessDefeated) lochNessDefeatedThisRun=true;
   }
 
