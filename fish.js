@@ -1,8 +1,4 @@
-/* =============================================================================
-   fish.js — every creature in mocean: the fish-shape polygons (drawFishShape),
-   schools, and all spawn / update / redraw code for each species.
-   Loaded before game.js. game.js calls MoceanFish(ctx) and gets the API back.
-   ============================================================================= */
+
 (function(global){
 "use strict";
 
@@ -11,7 +7,7 @@ global.MoceanFish = function(ctx){
           WORLD_TOP_MARGIN, floorY, attachHoverLabel } = ctx;
   // ctx.options is read lazily (it is a live getter) so difficulty changes apply instantly
 
-  /* ============================= FISH SHAPE ============================= */
+  /* FISH SHAPE */
 
   /* Faces a creature along `angle` without swimming upside-down: heading left mirrors it
      vertically (eased so turns stay smooth). */
@@ -99,7 +95,7 @@ global.MoceanFish = function(ctx){
 
   const SHARK_COLORS = { body:0x9aa6b2, fin:0xcfd8e0 };
 
-  /* SCHOOLS OF FISH */
+  /* LIST OF FISH */
 
   const schools = [];
   const SCHOOL_PALETTES = [
