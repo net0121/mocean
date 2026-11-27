@@ -1,15 +1,4 @@
-/* =============================================================================
-   dungeons.js — 20 seafloor caves with randomly generated mazes, 20 bosses
-   (9 of them Mythical Sea Legends) and the abilities you earn by clearing them.
-
-   The caves sit in a line heading east, evenly spaced and in order of difficulty
-   (see biomes.js for the biome each one lives in). Swim into the dark mouth to
-   enter. Inside: a fresh random maze every visit, patrolling guardians, pearls
-   in the dead ends (XP) and a glowing relic behind the boss. Space fires bubbles,
-   you have 5 hearts, and the relic only appears once the boss is beaten.
-   The first clear of each cave unlocks an ability:
-
-     #  Cave                  Boss                              Ability (key)
+/*      Cave                  Boss                              Ability (key)
      1  Coral Hollow          Claw Baron                        Shapeshift (F)
      2  Anemone Maze          Captain Bloat                     Rapid Bubbles (Q)
      3  Glimmer Grotto        Lantern King                      Biolight (G)
@@ -30,31 +19,14 @@
     18  Abyssal Vault         * Abyss Kraken                    Bubble Shield (B)
     19  Charybdis Maw         * Charybdis, the Devouring Maw    Pearl Cannon (X)
     20  Leviathan's Throne    * Leviathan, the Sea Serpent King Tsunami (M)
+    21  Abyssal Gauntlet       Quad Shot (4)    4-way bubble fan
+    22  The Drowned Archive    Overdrive (H)    a much longer, faster boost than Tidal Dash (works everywhere)
+    27  Throne of Broken Tides Nova Burst (K)   big shockwave: 5 damage + erases enemy shots
+    31  Tempest Engine         Octa Shot (J)    bubbles fly out in 8 directions
 
-   Caves 21-30 float inside the UPTURNED sea high above the clouds; caves 31-35 drift in DEEP SPACE, beyond the
-   upturned sea's rock crust (swim up through a glowing star rift to get there). Some of them grant new abilities:
-     21  Abyssal Gauntlet       Quad Shot (4)    4-way bubble fan
-     22  The Drowned Archive    Overdrive (H)    a much longer, faster boost than Tidal Dash (works everywhere)
-     27  Throne of Broken Tides Nova Burst (K)   big shockwave: 5 damage + erases enemy shots
-     31  Tempest Engine         Octa Shot (J)    bubbles fly out in 8 directions
+   (* = Real Sea Legend)
 
-   (* = Mythical Sea Legend: a bigger arena, a longer health bar, spiral attacks
-   and a boss that gets steadily angrier as it loses health.)
-
-   Caves grow in every way as you head east: each maze is strictly bigger than the last, with more
-   (and tougher) guardians - from cave 5 on some of them spit shots - and each boss has more health.
-   Bosses from cave 10 up are ELITES: they circle and lead their shots, blink around the arena, fire
-   homing orbs and sweeping streams, wear armor, and raise a bubble shield (that you can only get
-   past by waiting it out) every third of their health. They also get the longest health bars.
-
-   Every 3 character levels you pick an upgrade: +1 heart, faster bubbles or more strength.
-
-   Every ability that is not a toggle has a duration and a cooldown; its chip in
-   the ability bar fills as the cooldown recovers. An edge-of-screen compass
-   points to the next uncleared cave in order.
-
-   Loaded after biomes.js and fish.js, before game.js. game.js calls MoceanDungeons(ctx).
-   ============================================================================= */
+   Loaded after biomes.js and fish.js, before game.js. game.js calls MoceanDungeons(ctx). */
 (function(global){
 "use strict";
 
@@ -71,10 +43,10 @@ global.MoceanDungeons = function(ctx){
   const BASE_HP = 5;
   const ROUND = { cap: PIXI.LINE_CAP.ROUND, join: PIXI.LINE_JOIN.ROUND };
 
-  /* ---------------------------------------------------------------- data */
+  /* data lists */
 
   // one row per cave, in the order you meet them heading east. x comes from biomes.js (even spacing).
-  // legend:true  -> Mythical Sea Legend (bigger arena, more health, spiral attacks)
+  // legend:true  -> Sea Legend (bigger arena, more health)
   const RAW = [
     [ 1,'Coral Hollow',        5,4,3, 0x2b6f78,0x0a2a33,0x7fe8d4, 0,    'shapeshift', ['crab','urchin'],
       { kind:'crab',   name:'Claw Baron',                      r:60 } ],
@@ -142,7 +114,7 @@ global.MoceanDungeons = function(ctx){
     while(mw*mh <= prevArea) mw++;                         // never smaller than the cave before
     prevArea = mw*mh;
     const guards = 3 + id + Math.floor(id/3);              // 4 in cave 1 ... 29 in cave 20
-    // boss health: caves 10+ ramp much harder (longer bars); never lower than the previous boss
+    // boss health: caves 10+ ramp much harder (longer bars), never lower than the previous boss
     let bossHp = (id < 10 ? 12 + 3*id : (12 + 4*id)*(1 + 0.08*(id - 9))) * (boss.legend ? (id < 10 ? 1.4 : 1.12) : 1);
     if(id >= 21) bossHp *= 1.55 + (id - 21)*0.12;
     if(boss.finalBoss) bossHp *= 5.5;
@@ -150,11 +122,9 @@ global.MoceanDungeons = function(ctx){
     prevBossHp = bossHp;
     const d = { id, name, x:BIO.dungeonX(id), mw, mh, guards, wall, floor, accent, ability, enemies, boss, bossHp, finalBoss:!!boss.finalBoss };
     if(floatY) d.floatY = floatY;
-    d.rock = BIO.mixHex(wall, 0x202028, 0.45);          // entrance rock colour
+    d.rock = BIO.mixHex(wall, 0x202028, 0.45);          // entrance rock color
     d.biome = BIO.biomeForCave(id);
     d.legend = !!boss.legend;
-    // The Sky Sea has a bespoke environmental identity per dungeon: floor motifs,
-    // hazard families, and a themed hidden vault rather than a palette-only reskin.
     const SKY_THEMES = [
       ['Astra Crown Reach','star-runes','gravity wells',0x8aa8ff],
       ['Archive of Falling Stars','constellations','starlight mines',0x9be8ff],
@@ -177,8 +147,6 @@ global.MoceanDungeons = function(ctx){
     return d;
   });
 
-  /* Abilities. dur/cd are in frames (60 = 1 s). caveOnly abilities do nothing in the open ocean,
-     so they don't spend their cooldown there. Entries without dur/cd are the original toggles / passives. */
   const ABILITIES = {
     shapeshift: { name:'Shapeshift',       key:'F',     desc:'Morph into a shark (bigger, 2x-damage bubbles) or a glass minnow' },
     dash:       { name:'Tidal Dash',       key:'Shift', desc:'Burst of speed' },
@@ -217,14 +185,14 @@ global.MoceanDungeons = function(ctx){
   };
   const FORM_ORDER = ['fish','shark','minnow'];
 
-  /* ---------------------------------------------------------------- save */
+  /* save */
 
   const save = { cleared:[], form:'fish', glow:false, up:{ hearts:0, rate:0, str:0 } };
   try{
     const raw = localStorage.getItem(SAVE_KEY);
     if(raw) Object.assign(save, JSON.parse(raw));
     else {
-      const old = JSON.parse(localStorage.getItem(OLD_SAVE_KEY) || 'null');     // carry over a v1 save
+      const old = JSON.parse(localStorage.getItem(OLD_SAVE_KEY) || 'null');     // carry over a v1 save just in case ;)
       if(old){
         save.cleared = (old.cleared || []).map(n => OLD_TO_NEW[n]).filter(Boolean);
         save.form = old.form || 'fish'; save.glow = !!old.glow;
@@ -234,11 +202,11 @@ global.MoceanDungeons = function(ctx){
   save.up = Object.assign({ hearts:0, rate:0, str:0 }, save.up);
   function persist(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch(err){} }
 
-  /* --------------------------------------------- level-up upgrades (every 3 levels) */
+  /* level-up upgrades (every 3 levels) */
 
   const UP_CAP = { hearts:7, rate:8, str:10 };
   const UP_KEYS = ['hearts', 'rate', 'str'];
-  /* Difficulty (Options menu) scales the caves: guardian count/speed/shooters, boss health, shot speed,
+  /* Difficulty (DOSENT WORK PROPERLY) (Options menu) scales the caves: guardian count/speed/shooters, boss health, shot speed,
      how long bosses rest between attacks, hearts, hit-immunity time and the XP you earn. */
   const DIFF = {
     peaceful:{ guards:0.5, speed:0.8, shooter:0,   bossHp:0.7, shot:0.85, rest:1.3, hearts:2,  inv:160, xp:0.75 },
@@ -266,7 +234,7 @@ global.MoceanDungeons = function(ctx){
   const unlockedList = ()=> Object.keys(ABILITIES).filter(has);
   if(!has('shapeshift')) save.form = 'fish';
 
-  /* ---------------------------------------------------------- scene layers */
+  /* layers */
 
   const caveC = new PIXI.Container();           // entrances on the seafloor
   const caveG = new PIXI.Graphics();
@@ -275,7 +243,7 @@ global.MoceanDungeons = function(ctx){
   dungeonC.visible = false;
   const mazeG = new PIXI.Graphics();
   const entG  = new PIXI.Graphics();
-  const bossG = new PIXI.Graphics();          // the megalodon reuses the original wireframe fish
+  const bossG = new PIXI.Graphics();          // the megalodon reuses the original fish
   dungeonC.addChild(mazeG, entG, bossG);
 
   const labels = DUNGEONS.map(d=>{
@@ -311,7 +279,7 @@ global.MoceanDungeons = function(ctx){
   darkS.visible = false;
   app.stage.addChild(darkS);
 
-  /* ------------------------------------------------------------------ DOM */
+  /* DOM */
 
   const bar = document.createElement('div');
   bar.id = 'ability-bar';
@@ -325,7 +293,7 @@ global.MoceanDungeons = function(ctx){
     chips[id] = b;
   }
 
-  // on touch devices the ability chips live in a pop-up menu behind one button
+  // on the ol' tele, the abilities are in a pop-up menu behind one button
   const isTouch = window.matchMedia ? window.matchMedia('(pointer:coarse)') : { matches:false };
   const abBtn = document.createElement('button');
   abBtn.id = 'ability-toggle'; abBtn.type = 'button'; abBtn.textContent = 'Abilities'; abBtn.style.display = 'none';
@@ -409,8 +377,8 @@ global.MoceanDungeons = function(ctx){
   document.body.appendChild(compass);
   const ccArrow = compass.children[0], ccLabel = compass.children[1], ccWhere = compass.children[2];
 
-  // edge-of-screen arrow pointing at the nearest cave you haven't cleared yet
-  // caves 21-30 float in the upturned sea; 31-35 drift in deep space (above the rock crust at y = -12400, see sky.js)
+  // arrow pointing at the nearest cave you haven't cleared yet
+  // caves 21-30 float in the upturned sea, 31-35 are in deep space (above the rock crust at y = -12400, see sky.js)
   const SPACE_CAVE_Y = -12400, INV_SEA_Y = -6500;
   const placeOf = (d)=> !d.floatY ? 'on the seafloor'
     : d.floatY < SPACE_CAVE_Y ? `drifting in deep space, ${Math.round(-d.floatY/8)} m up`
@@ -435,7 +403,7 @@ global.MoceanDungeons = function(ctx){
     ccWhere.textContent = regionOf(best) + ' · ' + placeOf(best);
   }
 
-  /* ----------------------------------------------------------- abilities */
+  /* abilities */
 
   let dashT = 0, dashCd = 0, shieldT = 0, shieldCd = 0, formCd = 0, invuln = 0, enterCd = 0;
   let lightR = 330;
@@ -480,7 +448,7 @@ global.MoceanDungeons = function(ctx){
     }
   }
 
-  /* ---- the 15 cooldown abilities ---- */
+  /* the 15 cooldown abilities */
 
   function useTimed(id){
     const ab = ABILITIES[id];
@@ -489,7 +457,7 @@ global.MoceanDungeons = function(ctx){
     if(!EFFECTS[id]()) return;                    // an effect may refuse (full health, no target) without spending its cooldown
     CD[id] = ab.cd; TM[id] = ab.dur || 0;
     burstBubbles(player.x, player.y, 12);
-    if(!(id === 'sonar' && !active)) popText(ab.name + '!', 'flip');       // open-water sonar prints its own message
+    if(!(id === 'sonar' && !active)) popText(ab.name + '!', 'flip');       // open water sonar prints its own message
     playBlip();
   }
 
@@ -523,7 +491,7 @@ global.MoceanDungeons = function(ctx){
     pierce: ()=> true,
     quad:   ()=> true,
     octa:   ()=> true,
-    surge:  ()=> {                                 // Overdrive: a hard shove now, then 2.6x speed while it lasts (see speedMul)
+    surge:  ()=> {                                 // Overdrive: a hard shove now, then 2.6x speed while it lasts
       const a = player.displayAngle;
       player.vx += Math.cos(a)*16; player.vy += Math.sin(a)*16;
       return true;
@@ -615,7 +583,7 @@ global.MoceanDungeons = function(ctx){
 
   function handleKey(e){
     if(!isStarted()) return false;
-    if(menuOpen){                                                // the upgrade menu eats every key
+    if(menuOpen){                                                // the upgrade menu uses up a key
       const i = ['1', '2', '3'].indexOf(e.key);
       if(i >= 0) chooseUpgrade(UP_KEYS[i]);
       return true;
@@ -630,7 +598,7 @@ global.MoceanDungeons = function(ctx){
 
   const look = ()=> FORMS[save.form] || FORMS.fish;
 
-  // [time left, full cooldown] and "is it running right now" for every chip
+  // [time left, full cooldown] and "is it running right now" for every ability
   const cdOf = (id)=> id === 'dash' ? [dashCd, 110] : id === 'shield' ? [shieldCd, 720] : TIMED.includes(id) ? [CD[id], ABILITIES[id].cd] : [0, 1];
   const onOf = (id)=> id === 'glow' ? save.glow : id === 'shield' ? shieldT > 0 : id === 'dash' ? dashT > 0 : TIMED.includes(id) ? TM[id] > 0 : false;
 
@@ -700,7 +668,7 @@ global.MoceanDungeons = function(ctx){
       auraG.drawCircle(Math.cos(player.displayAngle)*s*1.5, Math.sin(player.displayAngle)*s*1.5, s*0.35);
     }
     auraG.lineStyle(0);
-    if(TM.surge > 0){                                              // Overdrive: a golden comet tail
+    if(TM.surge > 0){                                              // Overdrive: a golden taily glow
       const ca = Math.cos(player.displayAngle), sa = Math.sin(player.displayAngle);
       for(let i=1;i<=5;i++){
         auraG.beginFill(0xffd36a, 0.2 - i*0.03);
@@ -715,7 +683,7 @@ global.MoceanDungeons = function(ctx){
     }
   }
 
-  /* ------------------------------------------------------- overworld caves */
+  /* overworld caves */
 
   const baseY = (d)=> floorY(d.x);
   const mouthY = (d)=> d.floatY ? d.floatY : baseY(d) - 50;          // centre of the cave mouth
@@ -739,7 +707,7 @@ global.MoceanDungeons = function(ctx){
         }
         caveG.lineTo(d.x + 190, by + 20);
       } else {
-        // a floating rock with dripping stalactites underneath
+        // a floating rock
         for(let k=0;k<N;k++){
           const a = (k/N)*Math.PI*2, sn = Math.sin(a), bump = 1 + Math.sin(k*2.3 + d.id)*0.08;
           const ry = sn > 0 ? (k%2 ? 150 : 100) : 105;
@@ -770,14 +738,14 @@ global.MoceanDungeons = function(ctx){
   }
 
   function checkEnter(){
-    if(enterCd > 0) return; // Floating Sky Sea entrances are far above y=0; they must remain enterable.
+    if(enterCd > 0) return; // Floating Sky Sea entrances are far above y=0. they must stay enterable.
     for(const d of DUNGEONS){
       const dx = player.x - d.x, dy = player.y - mouthY(d);
       if(dx*dx + dy*dy < 55*55){ enterDungeon(d); return; }
     }
   }
 
-  /* ------------------------------------------------------------- the maze */
+  /* the maze */
 
   let active = false;
   let M = null;
@@ -832,7 +800,7 @@ global.MoceanDungeons = function(ctx){
       }
     }
     if(d.skyTheme){
-      // Deterministic ornament makes every floating dungeon visually distinct.
+      // ornament makes every floating dungeon visually diifferent.
       for(let y=1;y<m.H-1;y++) for(let x=1;x<m.W-1;x++){
         if(m.g[y][x] !== 0) continue;
         const h = Math.abs(Math.sin(x*12.9898 + y*78.233 + d.id*37.719));
@@ -861,7 +829,7 @@ global.MoceanDungeons = function(ctx){
       mazeG.drawRect(r.left*T+5,r.top*T+5,(r.right-r.left+1)*T-10,(r.bottom-r.top+1)*T-10);
       mazeG.lineStyle(0); mazeG.beginFill(d.skyTheme.hazardColor,0.08);
       mazeG.drawRect((r.left+1)*T,(r.top+1)*T,(r.right-r.left-1)*T,(r.bottom-r.top-1)*T); mazeG.endFill();
-      // A brighter lintel marks the vault's only entrance without exposing the chest.
+      // marks the vault's only entrance without exposing the chest.
       mazeG.lineStyle(4,d.skyTheme.hazardColor,0.65);
       mazeG.moveTo((r.left+1)*T,r.bottom*T); mazeG.lineTo((r.left+2)*T,r.bottom*T);
       mazeG.lineTo((r.left+3)*T,r.bottom*T);
@@ -906,7 +874,7 @@ global.MoceanDungeons = function(ctx){
       guards.push({ kind:d.enemies[randi(0, d.enemies.length-1)], hp:2 + Math.floor(d.id/4), dir:0,
                     cx, cy, x:p.x, y:p.y, tx:p.x, ty:p.y, ncx:cx, ncy:cy,
                     speed: (0.85 + d.id*0.075 + rand(0,0.25))*df.speed, r:22, ph:rand(0,6), vx:0, vy:0,
-                    shooter: d.id >= 5 && Math.random() < Math.min(0.75, 0.06*(d.id - 3))*df.shooter,   // deeper guardians spit shots
+                    shooter: d.id >= 5 && Math.random() < Math.min(0.75, 0.06*(d.id - 3))*df.shooter,   // deeper guardians spit bubbles
                     cd: rand(60, 160) });
     }
     const A = m.arena, ac = { x:(A.x0 + A.w/2)*T, y:(A.y0 + A.h/2)*T };
@@ -919,7 +887,6 @@ global.MoceanDungeons = function(ctx){
         if(Math.hypot(cell.x-startPos.x,cell.y-startPos.y)<T*3) continue;
         if(m.open[cy][cx].length>0 && !(cx===m.orbCell[0]&&cy===m.orbCell[1])) candidates.push(cell);
       }
-      // Select reproducible-looking but shuffled hazard positions from deep maze cells.
       const count=Math.min(5+Math.floor(d.id/4),candidates.length);
       for(let i=0;i<count;i++){
         const j=randi(0,candidates.length-1), pos=candidates.splice(j,1)[0];
@@ -953,8 +920,7 @@ global.MoceanDungeons = function(ctx){
     playBlip();
   }
 
-  // The Loch Ness Monster is an overworld-triggered boss that reuses the full dungeon combat system.
-  // It is deliberately not added to the numbered campaign, so the 35-dungeon route stays intact.
+  // The Loch Ness Monster is an overworld-triggered boss that reuses the combat system thinga.
   function startLochNessEncounter(ret){
     if(active || !isStarted()) return false;
     const source = DUNGEONS[34];
@@ -967,7 +933,7 @@ global.MoceanDungeons = function(ctx){
     });
     delete d.floatY; delete d.skyTheme;
     enterDungeon(d);
-    showBanner('OVERWORLD BOSS AWAKENED', 'The Loch Ness Monster', 'Your dungeon abilities and boss combat are active! Hold Space to fire bubbles and use your unlocked abilities.');
+    showBanner('OVERWORLD BOSS AWAKENED', 'The Loch Ness Monster');
     return true;
   }
 
@@ -980,14 +946,14 @@ global.MoceanDungeons = function(ctx){
     if(caveHover){ hideHoverLabel(caveHover); caveHover = null; }
     hideWhenInside(false);
     waterBgEl.style.display = '';
-    const p = d.returnPos || exitPos(d, 230);   // overworld boss: back beside the monster, not at cave 35's coordinates
+    const p = d.returnPos || exitPos(d, 230);   // overworld boss: back beside the monster
     player.x = p.x; player.y = p.y;
     player.vx = player.vy = 0;
     enterCd = 180;
     M = null;
   }
 
-  /* --------------------------------------------------------- dungeon tick */
+  /* dungeon tick */
 
   const isWall = (tx,ty)=> !M || ty<0 || tx<0 || ty>=M.m.H || tx>=M.m.W || M.m.g[ty][tx] === 1;
 
@@ -1083,7 +1049,7 @@ global.MoceanDungeons = function(ctx){
     const spread = TM.octa > 0 ? [0, 1, 2, 3, 4, 5, 6, 7].map(i => i*Math.PI/4)    // Octa Shot: a full ring
                  : TM.quad > 0 ? [-0.36, -0.12, 0.12, 0.36]                       // Quad Shot
                  : TM.triple > 0 ? [-0.3, 0, 0.3] : [0];                          // Triple Shot
-    const shark = save.form === 'shark';                         // Shark form: bigger bubbles that hit twice as hard
+    const shark = save.form === 'shark';                         // Shark form: bigger bubbles that have twice the power!
     for(const o of spread){
       const aa = a + o, reach = shark ? 30 : 20;
       const b = { x:player.x + Math.cos(aa)*reach, y:player.y + Math.sin(aa)*reach,
@@ -1154,7 +1120,7 @@ global.MoceanDungeons = function(ctx){
     sky_null:['homing','spiral','barrage','blink'], sky_horizon:['sweep','charge','ring','homing'],
     sky_lotan:['charge','spiral','fan','ring','sweep','barrage','homing','blink']
   };
-  // Elite bosses (caves 10+) learn extra tricks as the caves get deeper: [attack, first tier that has it]
+  // legend bosses (caves 10+) learn extra tricks as the caves get deeper: [attack, first tier that has it]
   const ELITE_EXTRA = [['aimed', 1], ['homing', 2], ['sweep', 4], ['blink', 6], ['barrage', 8]];
   function atkList(b){
     const base = BOSS_ATK[b.kind];
@@ -1165,7 +1131,7 @@ global.MoceanDungeons = function(ctx){
 
   function shoot(x, y, a, sp, extra){ sp *= dif().shot; M.shots.push(Object.assign({ x, y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, life:240 }, extra)); }
 
-  // where to aim so a shot of speed sp meets the player: elites lead their target instead of firing at where you were
+  // where to aim so a shot of speed sp meets the player: legends lead their target instead of firing at where you were
   function leadAngle(b, sp, k){
     const dx = player.x - b.x, dy = player.y - b.y, t = Math.hypot(dx, dy)/sp*(k === undefined ? 0.85 : k);
     return Math.atan2(dy + player.vy*t, dx + player.vx*t);
@@ -1189,11 +1155,11 @@ global.MoceanDungeons = function(ctx){
     const frac = b.hp/b.max, tier = b.tier, camo = TM.camo > 0;
     let rage;
     if(b.elite) rage = 1 + (1 - frac)*(0.35 + 0.025*tier) + (b.legend ? 0.08 : 0);
-    if(M.d.finalBoss) rage *= 1.65 + (1-frac)*0.8;       // elites ramp up as they bleed
-    else rage = b.legend ? 1 + (1 - frac)*0.5 : (frac < 0.5 ? 1.15 : 1);                  // legends get angrier as they bleed
-    const rt = (b.elite ? 0.72 : 1)*dif().rest;                                                         // elites rest less between attacks
+    if(M.d.finalBoss) rage *= 1.65 + (1-frac)*0.8;       // legends ramp up as they lose hp
+    else rage = b.legend ? 1 + (1 - frac)*0.5 : (frac < 0.5 ? 1.15 : 1);                  // legends get angrier
+    const rt = (b.elite ? 0.72 : 1)*dif().rest;                                                         // legends rest less between attacks... kind of
     const x0 = A.x0*T + b.r, x1 = (A.x0 + A.w)*T - b.r, y0 = A.y0*T + b.r, y1 = (A.y0 + A.h)*T - b.r;
-    if(!camo){ b.lkx = player.x; b.lky = player.y; }                                       // Camouflage: it can't find you
+    if(!camo){ b.lkx = player.x; b.lky = player.y; }                                       // Camouflage: it can't find you... kinda. look I HAVE TO FIX THESE 🥀
     const toP = camo ? b.ang : Math.atan2(player.y - b.y, player.x - b.x);
     const aimAt = (sp, k)=> camo ? b.ang : leadAngle(b, sp, k);
 
@@ -1295,7 +1261,7 @@ global.MoceanDungeons = function(ctx){
       const arms = b.elite && tier >= 5 ? 4 : 3;
       if(b.cd <= 0){ b.cd = 6/rage; for(let k=0;k<arms;k++) shoot(b.x, b.y, b.spA + k*Math.PI*2/arms, 2.6*rage); }
       if(b.t <= 0){ b.state = 'rest'; b.t = 100/rage*rt; }
-    } else if(b.state === 'sweep'){                              // a rotating stream: stand in the gap, or strafe against it
+    } else if(b.state === 'sweep'){                              // a rotating stream: stand in the gap
       b.vx *= Math.pow(0.9, dt); b.vy *= Math.pow(0.9, dt); b.x += b.vx*dt; b.y += b.vy*dt;
       b.spA += b.swDir*0.019*dt*rage; b.ang = b.spA; b.cd -= dt;
       if(b.cd <= 0){ b.cd = 3.5/rage; shoot(b.x, b.y, b.spA, 3.3*rage); if(tier >= 7) shoot(b.x, b.y, b.spA + Math.PI, 3.3*rage); }
@@ -1319,7 +1285,7 @@ global.MoceanDungeons = function(ctx){
     if(M.sealed){ M.sealed = false; setDoor(false); }
     for(let i=0;i<4;i++) burstBubbles(b.x + rand(-40,40), b.y + rand(-40,40), 12);
     gain((d.legend ? 100 : 60)*d.id, d.legend ? 'Sea Legend slain!' : 'Boss defeated!');
-    showBanner(d.legend ? 'Sea Legend defeated' : 'Boss defeated', b.name, d.skyTheme ? 'The hidden Sky Vault is awake! Search the arena for its treasure before taking the relic.' : 'Take the glowing relic!');
+    showBanner(d.legend ? 'Sea Legend defeated' : 'Boss defeated', b.name, d.skyTheme ? 'The Vault is open! Search the arena for the treasure before taking the relic.' : 'Take the glowing relic!');
   }
 
   function updateDungeon(dt, now){
@@ -1333,7 +1299,7 @@ global.MoceanDungeons = function(ctx){
     }
     const safe = ()=> shieldT > 0 || invuln > 0 || M.done;
 
-    const eDt = dt * (TM.ripple > 0 ? 0.4 : 1);                 // Time Ripple slows everything hostile
+    const eDt = dt * (TM.ripple > 0 ? 0.4 : 1);                 // Time Ripple slows everything
     const b = M.boss;
 
     // bubbles: hold Space to keep firing
@@ -1476,7 +1442,7 @@ global.MoceanDungeons = function(ctx){
       (showBoss ? `<div class="boss-name${cls}">${b.legend ? '✦ ' : ''}${b.name}${tag}</div><div class="boss-bar${cls}"><div style="width:${Math.max(0, b.hp/b.max*100)}%"></div></div>` : '');
   }
 
-  /* ---------------- hover labels for guardians and bosses ---------------- */
+  /* hover labels for guardians and bosses */
 
   const SPECIES = { crab:'Crab', urchin:'Sea Urchin', eel:'Moray Eel', puffer:'Pufferfish', jelly:'Jellyfish', angler:'Anglerfish',
                     kraken:'Kraken', ray:'Manta Ray', siren:'Siren', ghostship:'Ghost Ship', dragon:'Sea Dragon', turtle:'Giant Sea Turtle',
@@ -1510,9 +1476,9 @@ global.MoceanDungeons = function(ctx){
     }
   }
 
-  /* ---------------- sea-creature drawing (all vector, drawn each frame) ---------------- */
+  /* sea-creature drawings (all vector, drawn each frame)*/
 
-  /* ---------- wireframe sea creatures: stroked outlines only, like the open-ocean fish ---------- */
+  /* wireframe sea creatures: stroked outlines only, like the open-ocean fish*/
 
   const PAL = {
     crab:[0xff8a5c,0xffd0a8], urchin:[0xb07aff,0xff9bd2], eel:[0x6fe0a0,0xd5ff9b], puffer:[0xffd45e,0xfff0bd],
@@ -1689,13 +1655,13 @@ global.MoceanDungeons = function(ctx){
         line(W*0.8, body);
         path([P(0.35,-0.36), P(0.75,-0.85 + arm), P(1.25,-0.75 + arm)]);
         path([P(0.35, 0.36), P(0.75, 0.85 - arm), P(1.25, 0.75 - arm)]);
-        line(W*0.6, acc, 0.85);                                           // flowing hair
+        line(W*0.6, acc, 0.85);
         for(let k=0;k<5;k++){
           const v0 = (-0.2 + k*0.1)*1.3;
           g.moveTo(...P(0.9, v0));
           for(let j=1;j<=4;j++) g.lineTo(...P(0.9 - j*0.35, v0 + (k - 2)*0.1*j + Math.sin(t*2.6 + j + k)*0.12*j));
         }
-        const ph = (t*0.5) % 1, hp = P(0.95, 0);                          // her song, as ripples
+        const ph = (t*0.5) % 1, hp = P(0.95, 0);
         g.lineStyle({ width:Math.max(1.2, W*0.5), color:acc, alpha:0.5*(1 - ph), ...ROUND });
         g.drawCircle(hp[0], hp[1], S*(0.4 + ph*1.4));
         eye(1.02, -0.09, Math.max(1.4, S*0.045));
@@ -1712,10 +1678,10 @@ global.MoceanDungeons = function(ctx){
         qm(0.55,-0.1); ql(0.55,-1.9); qm(-0.7,-0.1); ql(-0.7,-1.65);
         const sw = Math.sin(t*2)*0.12, sw2 = Math.sin(t*2 + 1.3)*0.1;
         line(W*0.7, acc, 0.75);
-        qm(0.55,-1.75); ql(1.25 + sw,-1.45); ql(1.15 + sw2,-0.95); ql(1.3 + sw,-0.45); ql(0.55,-0.3);     // tattered sails
+        qm(0.55,-1.75); ql(1.25 + sw,-1.45); ql(1.15 + sw2,-0.95); ql(1.3 + sw,-0.45); ql(0.55,-0.3);
         qm(-0.7,-1.55); ql(-1.3 + sw2,-1.25); ql(-1.2 + sw,-0.8); ql(-1.35 + sw2,-0.35); ql(-0.7,-0.25);
         qm(0.55,-1.9); ql(1.0 + sw,-1.8); ql(0.55,-1.7);                                                  // flag
-        line(W*0.5, acc, 0.35);                                                                           // ghostly wake
+        line(W*0.5, acc, 0.35);
         for(let k=0;k<3;k++){ qm(-1.7, -0.1 + k*0.2); for(let j=1;j<=4;j++) ql(-1.7 - j*0.35, -0.1 + k*0.2 + Math.sin(t*3 + j + k)*0.1*j); }
         const lp = Q(-1.45,-0.45);
         g.lineStyle(0); g.beginFill(acc, 0.85); g.drawCircle(lp[0], lp[1], Math.max(2.2, S*0.07)); g.endFill();
@@ -1730,9 +1696,9 @@ global.MoceanDungeons = function(ctx){
         }
         line(W, body); path(top); path(bot);
         line(W*0.5, acc, 0.45); for(let i=1;i<N;i+=2) path([top[i], bot[i]]);
-        line(W*0.6, acc, 0.9);                                                                        // mane
+        line(W*0.6, acc, 0.9);
         for(let i=0;i<N;i++){ const [u, v, w] = pts[i]; path([P(u + 0.1, v - w), P(u - 0.02, v - w - 0.22 - (i%2)*0.1 + Math.sin(t*4 + i)*0.04), P(u - 0.12, v - w)]); }
-        line(W*0.8, body);                                                                            // clawed legs
+        line(W*0.8, body);
         for(const i of [3, 8]){
           const [u, v, w] = pts[i];
           path([P(u, v + w), P(u + 0.05, v + w + 0.28), P(u + 0.22, v + w + 0.38)]);
@@ -1741,11 +1707,11 @@ global.MoceanDungeons = function(ctx){
         line(W, body);
         g.moveTo(...top[0]); g.lineTo(...P(0.9,-0.28)); g.lineTo(...P(1.35,-0.14)); g.lineTo(...P(1.4,0)); g.lineTo(...P(1.1,0.12)); g.lineTo(...P(0.9,0.3)); g.lineTo(...bot[0]);
         line(W*0.6, acc);
-        const wh = Math.sin(t*2.4)*0.2;                                                               // whiskers
+        const wh = Math.sin(t*2.4)*0.2;
         for(const sd of [-1,1]){ g.moveTo(...P(1.3, sd*0.05)); quad(P(1.9, sd*0.5 + wh*sd), P(2.5, sd*0.2 + wh)); }
-        path([P(0.55,-0.3), P(0.25,-0.8), P(0.05,-0.74)]); path([P(0.55,0.3), P(0.25,0.8), P(0.05,0.74)]);   // horns
+        path([P(0.55,-0.3), P(0.25,-0.8), P(0.05,-0.74)]); path([P(0.55,0.3), P(0.25,0.8), P(0.05,0.74)]);
         eye(0.7, -0.14, Math.max(2, S*0.07));
-        const pp = P(2.3, 0.9 + wh), glow = 0.5 + 0.5*Math.sin(t*3);                                  // the dragon pearl
+        const pp = P(2.3, 0.9 + wh), glow = 0.5 + 0.5*Math.sin(t*3);
         g.lineStyle(0); g.beginFill(0xffffff, 0.95); g.drawCircle(pp[0], pp[1], Math.max(3, S*0.12)); g.endFill();
         g.beginFill(acc, 0.12 + 0.1*glow); g.drawCircle(pp[0], pp[1], S*0.4); g.endFill();
         break;
@@ -2022,7 +1988,7 @@ global.MoceanDungeons = function(ctx){
     else { drawEntrances(now); checkEnter(); }
   }
 
-  /* ----------------------------------------------- hooks used by game.js */
+  /* hooks used by game.js */
 
   function speedMul(){ return look().speed * (TM.surge > 0 ? 2.6 : dashT > 0 ? 2.4 : 1); }   // Overdrive outlasts and outruns the dash
   function gravityMul(){ return (has('wings') && keys.space) ? 0.2 : 1; }
@@ -2030,7 +1996,7 @@ global.MoceanDungeons = function(ctx){
   function eatMul(){ return TM.magnet > 0 ? 1.7 : 1; }          // Pearl Magnet widens your bite in open water too
   function depth(){ return M ? Math.round(baseY(M.d)/8) : 0; }
 
-  /* ---------------------------------------------------- /dungeon command */
+  /* /dungeon command */
 
   function command(args){
     const sub = (args[0] || 'list').toLowerCase();
