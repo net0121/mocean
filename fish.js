@@ -99,7 +99,7 @@ global.MoceanFish = function(ctx){
 
   const SHARK_COLORS = { body:0x9aa6b2, fin:0xcfd8e0 };
 
-  /* ============================= SCHOOLS OF FISH ============================= */
+  /* SCHOOLS OF FISH */
 
   const schools = [];
   const SCHOOL_PALETTES = [
@@ -172,7 +172,7 @@ global.MoceanFish = function(ctx){
     for(const m of s.members){ creaturesLayer.removeChild(m.g); m.g.destroy(); }
   }
 
-  /* ============================= JELLYFISH ============================= */
+  /* JELLYFISH */
 
   const JELLY_COLORS = [0xd59bff, 0xff9bd2, 0x9bd2ff, 0xc8ffe0, 0xffc8ff, 0xb3d9ff];
 
@@ -226,7 +226,7 @@ global.MoceanFish = function(ctx){
     }
   }
 
-  /* ============================= CRABS ============================= */
+  /* CRABS */
 
   function spawnCrab(x){
     const g = new PIXI.Graphics();
@@ -284,7 +284,7 @@ global.MoceanFish = function(ctx){
     }
   }
 
-  /* ============================= TURTLES ============================= */
+  /* TURTLES */
 
   function spawnTurtle(x,y){
     const g = new PIXI.Graphics();
@@ -346,7 +346,7 @@ global.MoceanFish = function(ctx){
     g.moveTo(-s*0.5, s*0.4); g.lineTo(-s*0.85, s*0.8 + fw*s*0.3);
   }
 
-  /* ============================= SHARKS ============================= */
+  /* SHARKS */
 
   function spawnShark(x,y){
     const g = new PIXI.Graphics();
@@ -383,7 +383,7 @@ global.MoceanFish = function(ctx){
     drawFishShape(sh.g, sh.size, SHARK_COLORS, sh.tailPhase, 1, sh.bank);
   }
 
-  /* ============================= OCTOPUS ============================= */
+  /* OCTOPUS */
 
   function spawnOctopus(x,y){
     const g = new PIXI.Graphics();
@@ -459,7 +459,7 @@ global.MoceanFish = function(ctx){
 
   }
 
-  /* ============================= SEAHORSE ============================= */
+  /* SEAHORSE */
 
   function spawnSeahorse(x,y){
     const g = new PIXI.Graphics();
@@ -510,7 +510,7 @@ global.MoceanFish = function(ctx){
 
   }
 
-  /* ============================= STINGRAY ============================= */
+  /* STINGRAY */
 
   function spawnStingray(x,y){
     const g = new PIXI.Graphics();
@@ -568,7 +568,7 @@ global.MoceanFish = function(ctx){
 
   }
 
-  /* ============================= MORAY EEL ============================= */
+  /* MORAY EEL */
 
   function spawnEel(x,y){
     const g = new PIXI.Graphics();
@@ -619,7 +619,7 @@ global.MoceanFish = function(ctx){
 
   }
 
-  /* ============================= STARFISH ============================= */
+  /* STARFISH */
 
   function spawnStarfish(x){
     const g = new PIXI.Graphics();
@@ -659,7 +659,7 @@ global.MoceanFish = function(ctx){
     }
   }
 
-  /* ============================= SEA URCHIN ============================= */
+  /* SEA URCHIN */
 
   function spawnSeaUrchin(x,y){
     const g = new PIXI.Graphics();
@@ -699,7 +699,7 @@ global.MoceanFish = function(ctx){
     }
   }
 
-  /* ============================= PUFFERFISH ============================= */
+  /* PUFFERFISH */
 
   function spawnPufferfish(x,y){
     const g = new PIXI.Graphics();
@@ -756,9 +756,7 @@ global.MoceanFish = function(ctx){
 
   }
 
-  /* ============================= NEW CREATURES ============================= */
-
-  /* ---- MANTA RAY ---- */
+  /* MANTA RAY */
   function spawnMantaRay(x,y){
     const g = new PIXI.Graphics();
     creaturesLayer.addChild(g);
@@ -814,7 +812,7 @@ global.MoceanFish = function(ctx){
 
   }
 
-  /* ---- SQUID ---- */
+  /* SQUID */
   function spawnSquid(x,y){
     const g = new PIXI.Graphics();
     creaturesLayer.addChild(g);
@@ -878,7 +876,7 @@ global.MoceanFish = function(ctx){
 
   }
 
-  /* ---- ANGLERFISH ---- */
+  /* ANGLERFISH */
   function spawnAnglerfish(x,y){
     const g = new PIXI.Graphics();
     creaturesLayer.addChild(g);
@@ -937,7 +935,7 @@ global.MoceanFish = function(ctx){
 
   }
 
-  /* ---- NARWHAL ---- */
+  /* NARWHAL */
   function spawnNarwhal(x,y){
     const g = new PIXI.Graphics();
     creaturesLayer.addChild(g);
@@ -1062,7 +1060,7 @@ global.MoceanFish = function(ctx){
 
   }
 
-  /* ---- GIANT ISOPOD ---- */
+  /* GIANT ISOPOD */
   function spawnIsopod(x,y){
     const g = new PIXI.Graphics();
     creaturesLayer.addChild(g);
@@ -1106,7 +1104,7 @@ global.MoceanFish = function(ctx){
 
   }
 
-  /* ---- LIONFISH ---- */
+  /* LIONFISH */
   function spawnLionfish(x,y){
     const g = new PIXI.Graphics();
     creaturesLayer.addChild(g);
@@ -1164,7 +1162,7 @@ global.MoceanFish = function(ctx){
 
   }
 
-  /* ---- CUTTLEFISH ---- */
+  /* CUTTLEFISH */
   function spawnCuttlefish(x,y){
     const g = new PIXI.Graphics();
     creaturesLayer.addChild(g);
@@ -1224,7 +1222,7 @@ global.MoceanFish = function(ctx){
 
   }
 
-  /* ---- PARROTFISH ---- */
+  /* PARROTFISH */
   function spawnParrotfish(x,y){
     const g = new PIXI.Graphics();
     creaturesLayer.addChild(g);
@@ -1284,7 +1282,7 @@ global.MoceanFish = function(ctx){
 
   }
 
-  /* ---- BLOBFISH ---- */
+  /* BLOBFISH */
   function spawnBlobfish(x,y){
     const g = new PIXI.Graphics();
     creaturesLayer.addChild(g);
@@ -1342,7 +1340,7 @@ global.MoceanFish = function(ctx){
     g.quadraticCurveTo(0, s*0.2, s*0.1, s*0.1);
   }
 
-  /* ---- SEA DRAGON ---- */
+  /* SEA DRAGON */
   function spawnSeaDragon(x,y){
     const g = new PIXI.Graphics();
     creaturesLayer.addChild(g);
@@ -1397,7 +1395,7 @@ global.MoceanFish = function(ctx){
 
   }
 
-  /* ---- WHALE ---- */
+  /* WHALE */
   function spawnWhale(x,y){
     const g = new PIXI.Graphics();
     creaturesLayer.addChild(g);
@@ -1465,7 +1463,7 @@ global.MoceanFish = function(ctx){
 
   }
 
-  /* ---- DOLPHIN ---- */
+  /* DOLPHIN */
   function spawnDolphin(x,y){
     const g = new PIXI.Graphics();
     creaturesLayer.addChild(g);
@@ -1526,7 +1524,7 @@ global.MoceanFish = function(ctx){
 
   }
 
-  /* ---- SWORDFISH ---- */
+  /* SWORDFISH */
   function spawnSwordfish(x,y){
     const g = new PIXI.Graphics();
     creaturesLayer.addChild(g);
@@ -1586,7 +1584,7 @@ global.MoceanFish = function(ctx){
 
   }
 
-  /* ---- NAUTILUS ---- */
+  /* NAUTILUS */
   function spawnNautilus(x,y){
     const g = new PIXI.Graphics();
     creaturesLayer.addChild(g);
@@ -1646,7 +1644,7 @@ global.MoceanFish = function(ctx){
 
   }
 
-  /* ---- SEA SNAKE ---- */
+  /* SEA SNAKE */
   function spawnSeaSnake(x,y){
     const g = new PIXI.Graphics();
     creaturesLayer.addChild(g);
@@ -1705,7 +1703,7 @@ global.MoceanFish = function(ctx){
 
   }
 
-  /* ---- SUNFISH ---- */
+  /* SUNFISH */
   function spawnSunfish(x,y){
     const g = new PIXI.Graphics();
     creaturesLayer.addChild(g);
@@ -1767,7 +1765,7 @@ global.MoceanFish = function(ctx){
 
   }
 
-  /* ---- DUMBO OCTOPUS ---- */
+  /* DUMBO OCTOPUS (WIKI) */
   function spawnDumboOctopus(x,y){
     const g = new PIXI.Graphics();
     creaturesLayer.addChild(g);
@@ -1827,7 +1825,7 @@ global.MoceanFish = function(ctx){
 
   }
 
-  /* ---- GOBLIN SHARK ---- */
+  /* GOBLIN SHARK */
   function spawnGoblinShark(x,y){
     const g = new PIXI.Graphics();
     creaturesLayer.addChild(g);
@@ -1949,7 +1947,7 @@ global.MoceanFish = function(ctx){
 
   }
 
-  /* ---- MANATEE ---- */
+  /* MANATEE */
   function spawnManatee(x,y){
     const g = new PIXI.Graphics();
     creaturesLayer.addChild(g);
