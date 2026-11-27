@@ -1,55 +1,23 @@
-/* =============================================================================
-   sky.js — everything above the waves:
-
-     • sun & moon         sprites loaded from IMAGE LINKS (see CONFIG just below)
-     • the sky            four altitude zones, clouds, gulls, stars, aurora
-     • the upturned sea   an upside-down ocean floating at the top of the sky:
-                          its surface faces down, its seafloor is a ceiling,
-                          and its water gets darker the further UP you swim
-     • deep space         beyond the upturned sea's rocky ceiling. The rock is a thin crust with
-                          star rifts (openings) every 3400 px - swim up through one to get out
-
-   Altitude map (world y, 0 = sea surface, negative = up):
-
-        y = -∞           deep space never ends
-        y = -12400       deep space begins (above the ceiling's rock crust)
-        y = -11700       inverted seafloor (a rocky ceiling, decor hangs down)
-        y =  -6500       surface of the upturned sea  (swim up into it)
-        y =  -4800       Starlit Heights
-        y =  -2800       High Winds
-        y =   -900       Cloud Deck
-        y =      0       sea surface      (Sea Breeze above it)
-
-   Loaded after water.js / dungeons.js, before game.js. game.js calls MoceanSky(ctx).
-   ============================================================================= */
 (function(global){
 "use strict";
 
-/* ------------------------------------------------------------------ CONFIG
-   Paste your own image links here. Tips:
-     • the host must allow cross-origin loading (Wikimedia, Imgur, GitHub raw and
-       most CDNs do) — otherwise the image silently falls back to the built-in one
-     • images with a BLACK background work best with 'screen' or 'add' (the black
-       disappears); images with a TRANSPARENT background work with any mode
-     • leave a link empty ('') to use the built-in drawn sun / moon
-   You can also change them while playing:  /sun <url>   /moon <url>   (saved)  */
-const SUN_IMAGE_URL  = '';          // e.g. 'https://example.com/sun.png'
-const MOON_IMAGE_URL = '';          // e.g. 'https://example.com/moon.png'
+const SUN_IMAGE_URL  = '';
+const MOON_IMAGE_URL = 'https://commons.wikimedia.org/wiki/File:Full_Moon_Luc_Viatour.jpg';
 const SUN_BLEND  = 'screen';        // 'screen' | 'add' | 'normal'
 const MOON_BLEND = 'screen';
 const SUN_SIZE   = 1;               // 1 = default, 1.5 = a third bigger, …
 const MOON_SIZE  = 1;
 const SUN_KEY = 'mocean.sunImage', MOON_KEY = 'mocean.moonImage';
 
-/* ------------------------------------------------------------- world map */
+/* world map */
 
 const C = {
   INV_SURFACE_Y: -6500,                  // surface of the upturned sea
-  INV_DEPTH: 5200                        // how far "up" it goes before the rocky ceiling
+  INV_DEPTH: 5200
 };
 C.INV_FLOOR_Y = C.INV_SURFACE_Y - C.INV_DEPTH;
 C.INV_MID = C.INV_SURFACE_Y / 2;
-C.SLAB = 700;                                   // thickness of the rock crust above the upturned sea
+C.SLAB = 700;
 C.SPACE_Y = C.INV_FLOOR_Y - C.SLAB;             // top of the crust: deep space starts here
 C.RIFT_HALF = 230;                              // half-width of a star rift
 C.STRIP = 24;                                   // terrain strip width (rift edges snap to this grid)
@@ -63,8 +31,7 @@ const ZONES = [
 
 const hash = (n)=>{ const x = Math.sin(n*127.1)*43758.5453123; return x - Math.floor(x); };
 
-/* star rifts: openings in the upturned sea's rock crust, one halfway between every two neighbouring caves.
-   Swim up through one to leave the upturned sea and enter deep space. Edges snap to the terrain strip grid. */
+/* star rifts */
 const BIO0 = global.MoceanBiomes;
 function riftBounds(x){
   const k = Math.floor((x - BIO0.FIRST_X)/BIO0.SPACING);
@@ -74,7 +41,7 @@ function riftBounds(x){
 function inRift(x, pad){ const b = riftBounds(x), p = pad || 0; return x > b.l + p && x < b.r - p; }
 const windX = (y, t)=> Math.sin(y*0.0005 + t*0.00015)*0.6 + 0.4;     // mostly blowing east
 
-/* ============================================================== the module */
+/* the module */
 
 global.MoceanSky = function(ctx){
   const { app, world, player, creaturesLayer, skyG, Bio, getDaylight, getCycleTime, rand, randi, clamp, lerp, lerpAngle,
@@ -97,7 +64,7 @@ global.MoceanSky = function(ctx){
     return ZONES[ZONES.length-1].name;
   }
 
-  /* ----------------------------------------------------------- layers */
+  /* layers */
 
   const highG = new PIXI.Graphics();          // stars + aurora of the high sky      (screen space)
   const cel = new PIXI.Container();           // sun + moon                           (screen space)
@@ -107,8 +74,6 @@ global.MoceanSky = function(ctx){
   const invFloorG = new PIXI.Graphics();      // ceiling terrain, drawn mirrored      (world space)
   const invSurfG = new PIXI.Graphics();       // underside of the surface + drips     (world space)
 
-  // the deep-sky darkening is two sprites (a baked gradient + a flat cap) instead of many stacked translucent
-  // bands: overlapping band edges used to draw faint horizontal lines across the sky
   const dimGrad = new PIXI.Sprite(bakeTex(4, 256, (g, w, h)=>{
     const gr = g.createLinearGradient(0, 0, 0, h);
     gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
@@ -118,7 +83,6 @@ global.MoceanSky = function(ctx){
   dimGrad.tint = dimSolid.tint = 0x0a0d34;
   dimGrad.visible = dimSolid.visible = false;
 
-  // light climbing out of the upturned sea's surface: one soft baked shaft per sprite (no hard polygon edges)
   const invRayTex = bakeTex(64, 256, (g, w, h)=>{
     const v = g.createLinearGradient(0, 0, 0, h);
     v.addColorStop(0, 'rgba(255,255,255,1)'); v.addColorStop(1, 'rgba(255,255,255,0)');
@@ -135,8 +99,8 @@ global.MoceanSky = function(ctx){
     invRays.push(sp);
   }
 
-  const spaceC = new PIXI.Container();        // deep space: backdrop, nebulae, stars, planets (screen space)
-  const spaceMask = new PIXI.Graphics();      // keeps it above the rock crust
+  const spaceC = new PIXI.Container();
+  const spaceMask = new PIXI.Graphics();
   spaceC.visible = false;
 
   const skyIdx = app.stage.getChildIndex(skyG);
@@ -151,7 +115,6 @@ global.MoceanSky = function(ctx){
   invFloorG.scale.y = -1;                                   // mirror: local y grows "up" from the ceiling
   invFloorG.y = C.INV_FLOOR_Y;
 
-  // rift lighting: soft baked sprites (beam inside the shaft, cone of light spilling into the sea, frost on the crust)
   const beamTex = bakeTex(32, 256, (g, w, h)=>{
     const v = g.createLinearGradient(0, 0, 0, h);
     v.addColorStop(0, 'rgba(255,255,255,1)'); v.addColorStop(1, 'rgba(255,255,255,0.25)');
@@ -197,7 +160,7 @@ global.MoceanSky = function(ctx){
     return PIXI.Texture.from(c);
   }
 
-  /* --------------------------------------------------- sun & moon art */
+  /* sun & moon art */
 
   function canvasTex(S, draw){
     const c = document.createElement('canvas'); c.width = c.height = S;
@@ -236,7 +199,6 @@ global.MoceanSky = function(ctx){
   const moon = makeBody(BLEND[MOON_BLEND] ?? BLEND.screen);
   moon.body.texture = moonFallback;
 
-  // loads an image link into a sprite; the built-in art stays up until (and unless) the image arrives
   function setImage(body, url, fallback, label){
     body.texture = fallback;
     if(!url) return;
@@ -290,7 +252,7 @@ global.MoceanSky = function(ctx){
     } else moon.body.visible = moon.glow.visible = false;
   }
 
-  /* ------------------------------------------- high sky: dusk, stars, aurora */
+  /* high sky: dusk, stars, aurora */
 
   const STAR_N = 120;
   function drawHighSky(now, W, H){
@@ -329,7 +291,7 @@ global.MoceanSky = function(ctx){
     }
   }
 
-  /* ---------------------------------------------------------- clouds + gulls */
+  /* clouds + gulls */
 
   function drawCloud(g, cx, cy, sz, seed, main, shade){
     const n = 5;
@@ -394,7 +356,7 @@ global.MoceanSky = function(ctx){
     }
   }
 
-  /* ----------------------------------------------------------- the upturned sea */
+  /* the upturned sea */
 
   const INV_STOPS = [
     [0.00,[78,160,196]], [0.08,[46,110,176]], [0.25,[30,64,146]], [0.55,[18,26,86]], [1.00,[7,5,30]]
@@ -490,7 +452,6 @@ global.MoceanSky = function(ctx){
     });
 
     const spark = Bio.sparkleAt(player.x);
-    // polyline along the rock surface that lifts the pen over every rift
     const run = (fn)=>{
       let pen = false;
       for(let x=left; x<=right; x+=ST){
@@ -506,12 +467,10 @@ global.MoceanSky = function(ctx){
     g.lineStyle(1.5, 0xcfe0ff, 0.18);                      // the crust's top face, where deep space begins
     run(()=> top);
 
-    // frost: the crust's top face catches the glow of space
     frost.visible = true;
     frost.x = -world.x - 60; frost.width = W + 120; frost.y = C.SPACE_Y; frost.height = 320; frost.alpha = 0.5;
     g.lineStyle(7, 0x8fa8ff, 0.07); run(()=> top);          // soft rim light along the top
 
-    // star rifts: lit shafts through the crust, a beam inside and a cone of light spilling into the sea
     const k0 = Math.floor((left - BIO0.FIRST_X)/BIO0.SPACING), k1 = Math.floor((right - BIO0.FIRST_X)/BIO0.SPACING);
     let ri = 0;
     for(let k=k0;k<=k1;k++){
@@ -522,7 +481,6 @@ global.MoceanSky = function(ctx){
         rs.beam.visible = true; rs.beam.x = rb.l; rs.beam.y = C.SPACE_Y; rs.beam.width = w; rs.beam.height = C.SLAB + 70; rs.beam.alpha = 0.3 + 0.12*pulse;
         rs.cone.visible = true; rs.cone.x = (rb.l + rb.r)/2 - coneW/2; rs.cone.y = C.INV_FLOOR_Y - 30; rs.cone.width = coneW; rs.cone.height = 1900; rs.cone.alpha = 0.2 + 0.08*pulse;
       }
-      // walls: wide soft glow, bright core, and rune ticks that pulse up the rock
       for(const wx of [rb.l, rb.r]){
         const dirIn = wx === rb.l ? 1 : -1;
         g.lineStyle(7, 0x9be8ff, 0.1 + 0.05*pulse); g.moveTo(wx, wf(wx)); g.lineTo(wx, top);
@@ -533,7 +491,6 @@ global.MoceanSky = function(ctx){
           g.moveTo(wx, y); g.lineTo(wx + dirIn*(8 + tp*8), y);
         }
       }
-      // the shaft's water ends at the crust top: a rippling line with a faint glow
       g.lineStyle(5, 0xbfe9ff, 0.1); 
       for(let pass=0; pass<2; pass++){
         g.lineStyle(pass ? 1.6 : 5, 0xdff6ff, pass ? 0.65 : 0.1);
@@ -555,7 +512,7 @@ global.MoceanSky = function(ctx){
     }
   }
 
-  /* ----------------------------------------------------------- deep space */
+  /* deep space */
 
   const NEBULAE = [
     { tint:0x5a3aff, size:1500, u:0.15, v:0.30, k:0.030, a:0.20 },
@@ -606,7 +563,6 @@ global.MoceanSky = function(ctx){
     spaceBackG.drawRect(0, 0, W, H);
     spaceBackG.endFill();
 
-    // the sky only gives way to space gradually: nebulae, planets and stars fade in with altitude above the crust
     const lift = clamp((C.SPACE_Y - player.y + 400)/1800, 0.12, 1);
     hazeSprite.x = 0; hazeSprite.width = W; hazeSprite.height = 900; hazeSprite.y = topScreen - 900;
     hazeSprite.alpha = 0.42*(0.5 + 0.5*(1 - lift));
@@ -649,7 +605,7 @@ global.MoceanSky = function(ctx){
     }
   }
 
-  /* ------------------------------------------------------ upturned-sea life */
+  /* upturned-sea life */
 
   const SKYFIN = [
     { name:'Skyfin',       body:0xb9f2ff, fin:0xeaffff },
@@ -760,7 +716,7 @@ global.MoceanSky = function(ctx){
     }
   }
 
-  /* ----------------------------------------------------------------- tick */
+  /* tick */
 
   function update(dt, now){
     const W = app.screen.width, H = app.screen.height;
@@ -778,7 +734,7 @@ global.MoceanSky = function(ctx){
     updateLife(dt);
   }
 
-  /* ------------------------------------------------------------- commands */
+  /* commands */
 
   function command(cmd, args){
     const out = [];
