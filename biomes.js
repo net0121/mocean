@@ -1,17 +1,11 @@
 /* =============================================================================
-   biomes.js — the sea biomes of mocean.
-
-   The ocean is split into seven biomes laid out west -> east. The 20 caves sit
-   along the same road, evenly spaced, so swimming east takes you through every
-   biome in order:
-
-     1 Sunlit Reef        caves  1-3     warm sand, coral, anemones
-     2 Kelp Forest        caves  4-6     towering kelp, green water
-     3 Sunken Ruins       caves  7-9     broken pillars, masts, ribs
-     4 Volcanic Vents     caves 10-12    black sand, lava cracks, smoking vents
-     5 Frozen Deep        caves 13-15    pale sand, ice spikes, cold water
-     6 Glowing Abyss      caves 16-18    glowing mushrooms, tube worms, violet water
-     7 Mythic Trench      caves 19-20    crystals, tentacles, the darkest water
+     1 Sunlit Reef        caves  1-3
+     2 Kelp Forest        caves  4-6
+     3 Sunken Ruins       caves  7-9
+     4 Volcanic Vents     caves 10-12
+     5 Frozen Deep        caves 13-15
+     6 Glowing Abyss      caves 16-18
+     7 Mythic Trench      caves 19-20
 
    Everything west of the first cave is Sunlit Reef.
    Loaded before dungeons.js and game.js.
@@ -20,12 +14,12 @@
 "use strict";
 
 const FIRST_X = 3200;       // x of cave 1
-const SPACING = 3400;       // distance between neighbouring caves
-const BLEND   = 700;        // width of the soft transition between two biomes
+const SPACING = 3400;       // distance between other caves
+const BLEND   = 700;        // width of the transition between 2 biomes
 
 const dungeonX = (id)=> FIRST_X + (id - 1)*SPACING;
 
-/* decor: [cumulative probability, kind] — a cell rolls once, first match wins.
+/* decor: [circ probability,] - a cell rolls once, first match wins.
    The whole table sums to ~0.58 like the original ocean, so density is unchanged. */
 const BIOMES = [
   { id:'reef', name:'Sunlit Reef', caves:[1,3],
@@ -129,7 +123,7 @@ const DECOR = {
       for(let k=1;k<=segs;k++){
         const f = k/segs, sway = Math.sin(t*0.0011 + s*9 + b + f*2.2)*16*f;
         g.lineTo(bx + sway, fy - h*f);
-        if(k % 2 === 0){            // leaf blades along the stem
+        if(k % 2 === 0){
           g.lineStyle(1.4, hsl(110 + s*30, 0.6, 0.4), 0.75);
           g.lineTo(bx + sway + 11, fy - h*f - 9); g.moveTo(bx + sway, fy - h*f);
           g.lineStyle(2.4, hsl(95 + s*40, 0.55, 0.32 + b*0.03), 0.85);
