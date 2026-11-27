@@ -1,7 +1,7 @@
 {
   "name": "mocean",
   "version": "2.0.0",
-  "description": "mocean - dive into the endless blue (with optional online multiplayer)",
+  "description": "mocean - watery worldy (with online multiplayer)",
   "private": true,
   "license": "MIT",
   "scripts": { "start": "node server.js" },
