@@ -386,6 +386,21 @@
                 case 'co':
                     ctx.coApply(m.s);
                     break;
+                case 'invite':
+                    invitedBy = m.from;
+                    partyBox.hidden = false;
+                    break;
+                case 'die':
+                    if (deaths.length < 60)
+                        deaths.push({ x: m.x, y: m.y, r: m.r, at: performance.now() });
+                    break;
+                case 'atk':
+                    if (m.by !== undefined && attacks.length < 40)
+                        attacks.push({ by: m.by, k: m.k, a: m.a, at: performance.now() });
+                    break;
+                case 'hp':
+                    mateHearts.set(m.name || '', [m.h, m.m]);
+                    break;
                 case 'pvp': {
                     const r = remotes.get(m.id);
                     if (r) {
@@ -523,9 +538,10 @@
         }
         if (nameEl) {
             nameEl.value = cfg.name;
-            nameEl.addEventListener('input', () => { const n = cleanName(nameEl.value); if (n) {
-                setName(n, false);
-            } });
+            // send the finished name, not every letter typed
+            let typing;
+            nameEl.addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(() => { const n = cleanName(nameEl.value); if (n)
+                setName(n, false); }, 900); });
             nameEl.addEventListener('change', () => { nameEl.value = cfg.name; });
             nameEl.addEventListener('keydown', (e) => e.stopPropagation());
         }
@@ -568,6 +584,7 @@
             else
                 poll();
         }
+        let invitedBy = '';
         let members = [], keep = false, lastCo = 0, menuKey = '';
         const partyButton = document.createElement('button'), partyBox = document.createElement('div');
         partyButton.id = 'party-button';
@@ -580,7 +597,9 @@
         for (const type of ['keydown', 'keyup'])
             partyBox.addEventListener(type, e => e.stopPropagation());
         const act = (a, name = '') => {
-            if (a === 'invite' || a === 'accept')
+            if (a === 'accept' || a === 'decline')
+                invitedBy = '';
+            if (a === 'invite' || a === 'accept' || a === 'quick')
                 send({ t: 'caves', c: ctx.myCaves() });
             send({ t: 'party', a, name });
         };
@@ -599,7 +618,8 @@
             partyButton.hidden = !ctx.isStarted();
             if (!ctx.isStarted())
                 partyBox.hidden = true;
-            const key = [connected, keep, cfg.name, ...members].join('|');
+            const online = Array.from(remotes.values(), r => r.name);
+            const key = [connected, keep, cfg.name, invitedBy, ...members, '/', ...online].join('|');
             if (key === menuKey)
                 return; // only rebuild on a change, so typing isn't wiped
             menuKey = key;
@@ -614,21 +634,214 @@
                 add('p', n + (n === members[0] ? ' \u2605 leader' : ''));
             if (!members.length)
                 add('p', 'Share caves, abilities and dungeons with up to 3 others.');
-            const input = add('input', '');
-            input.placeholder = 'Player name';
-            input.maxLength = 24;
-            add('button', 'Invite', () => { if (input.value.trim())
-                act('invite', input.value.trim()); });
             if (!members.length) {
-                add('button', 'Accept invite', () => act('accept'));
-                return;
+                if (invitedBy) {
+                    add('p', invitedBy + ' invited you!');
+                    add('button', 'Accept', () => act('accept'));
+                    add('button', 'Decline', () => act('decline'));
+                }
+                add('button', 'Find a party', () => act('quick'));
             }
+            // tap a name to invite: nothing to type
+            const free = online.filter(n => !members.includes(n));
+            add('p', free.length ? 'Players online:' : online.length ? 'Everyone online is in your party.' : 'No one else is online yet.');
+            for (const n of free)
+                add('button', 'Invite ' + n, () => act('invite', n));
+            if (!members.length)
+                return;
             if (leader)
                 add('button', 'Members keep progress: ' + (keep ? 'ON' : 'OFF'), () => act('keep', keep ? 'off' : 'on'));
             else
                 add('p', keep ? 'You keep party progress if you leave.' : 'Party progress is lost if you leave.');
             add('button', 'Leave party', () => act('leave'));
         }
+        // party mates: a bubble trail behind each, and an arrow to any who are off screen
+        const trail = new PIXI.Graphics();
+        remoteLayer.addChild(trail);
+        const puffs = [], arrows = new Map();
+        let lastPuff = 0;
+        function partyMates(dt, now) {
+            const cave = ctx.caveId(), W = app.screen.width, H = app.screen.height;
+            const mates = connected ? Array.from(remotes.entries()).filter(([, r]) => r.init && r.cave === cave && members.includes(r.name)) : [];
+            if (now - lastPuff > 140) {
+                lastPuff = now;
+                for (const [, r] of mates)
+                    puffs.push({ x: r.x - Math.cos(r.a) * r.size * 1.3 + (Math.random() - 0.5) * 8, y: r.y - Math.sin(r.a) * r.size * 1.3, r: 2 + Math.random() * 4, t: 60 });
+            }
+            trail.clear();
+            for (let i = puffs.length - 1; i >= 0; i--) {
+                const p = puffs[i];
+                p.t -= dt;
+                p.y -= 0.7 * dt;
+                if (p.t <= 0) {
+                    puffs.splice(i, 1);
+                    continue;
+                }
+                trail.lineStyle(1.5, 0xcfe8ff, p.t / 60);
+                trail.drawCircle(p.x, p.y, p.r);
+            }
+            const shown = new Set();
+            for (const [id, r] of mates) {
+                const dx = r.x + world.x - W / 2, dy = r.y + world.y - H / 2;
+                if (Math.abs(dx) < W / 2 && Math.abs(dy) < H / 2)
+                    continue;
+                let el = arrows.get(id);
+                if (!el) {
+                    el = document.createElement('div');
+                    el.className = 'mate-arrow';
+                    el.innerHTML = '<i>\u27A4</i><span></span>';
+                    document.body.appendChild(el);
+                    arrows.set(id, el);
+                }
+                const k = Math.min((W / 2 - 56) / (Math.abs(dx) || 1), (H / 2 - 90) / (Math.abs(dy) || 1));
+                el.style.left = W / 2 + dx * k + 'px';
+                el.style.top = H / 2 + dy * k + 'px';
+                el.firstChild.style.transform = 'rotate(' + Math.atan2(dy, dx) + 'rad)';
+                el.lastChild.textContent = r.name + ' \u00B7 ' + Math.round(Math.hypot(r.x - player.x, r.y - player.y) / 8) + ' m';
+                shown.add(id);
+            }
+            for (const [id, el] of arrows)
+                if (!shown.has(id)) {
+                    el.remove();
+                    arrows.delete(id);
+                }
+        }
+        // hover over a party mate (or tap them on a phone) to see their hearts
+        const mateHearts = new Map(), tip = document.createElement('div');
+        tip.id = 'mate-hearts';
+        tip.hidden = true;
+        document.body.appendChild(tip);
+        let pointer = null, lastHp = 0;
+        const point = (e) => { pointer = { x: e.clientX, y: e.clientY, until: e.pointerType === 'mouse' ? Infinity : performance.now() + 2500 }; };
+        window.addEventListener('pointermove', e => { if (e.pointerType === 'mouse')
+            point(e); }, true);
+        window.addEventListener('pointerdown', point, true);
+        function hearts(now) {
+            if (connected && members.length && now - lastHp > 300) {
+                lastHp = now;
+                const [h, m] = ctx.myHearts();
+                send({ t: 'hp', h, m });
+            }
+            const p = pointer && now < pointer.until ? pointer : null, cave = ctx.caveId();
+            const r = p && Array.from(remotes.values()).find(o => o.init && o.cave === cave && members.includes(o.name)
+                && Math.hypot(o.x + world.x - p.x, o.y + world.y - p.y) < Math.max(48, o.size * 2.5));
+            const hp = r ? mateHearts.get(r.name) : null;
+            tip.hidden = !r || !hp;
+            if (!r || !hp)
+                return;
+            const have = Math.max(0, Math.min(hp[0], hp[1]));
+            tip.textContent = '\u2665'.repeat(have) + '\u2661'.repeat(hp[1] - have);
+            tip.style.left = r.x + world.x + 'px';
+            tip.style.top = r.y + world.y - r.size * 1.05 - 34 + 'px';
+        }
+        // what other players are doing, drawn over their fish
+        const attacks = [], fx = new PIXI.Graphics();
+        remoteLayer.addChild(fx);
+        let sentKind = '', sentAt = 0;
+        function attack(k, a) {
+            const now = performance.now();
+            if (!connected || (k === sentKind && now - sentAt < 120))
+                return;
+            sentKind = k;
+            sentAt = now;
+            send({ t: 'atk', k, a });
+        }
+        function drawAttacks(now) {
+            fx.clear();
+            for (let i = attacks.length - 1; i >= 0; i--) {
+                const x = attacks[i], r = remotes.get(x.by), t = (now - x.at) / 700;
+                if (t >= 1 || !r || !r.init) {
+                    attacks.splice(i, 1);
+                    continue;
+                }
+                if (r.cave !== ctx.caveId())
+                    continue;
+                const al = 1 - t, k = x.k;
+                const shot = (a, d, size, color) => { fx.lineStyle(2, color, al); fx.beginFill(color, al * 0.3); fx.drawCircle(r.x + Math.cos(a) * d, r.y + Math.sin(a) * d, size); fx.endFill(); };
+                const fan = (n, gap, size, color) => { for (let j = 0; j < n; j++)
+                    for (let q = 0; q < 3; q++)
+                        shot(x.a + (j - (n - 1) / 2) * gap, 30 + t * 420 - q * 26, size - q * 1.5, color); };
+                if (k === 'sword') {
+                    fx.lineStyle(7 * al, 0xbdfff0, al);
+                    fx.moveTo(r.x + Math.cos(x.a - 1.7) * 110, r.y + Math.sin(x.a - 1.7) * 110);
+                    fx.arc(r.x, r.y, 110, x.a - 1.7, x.a + 1.7);
+                    fx.lineStyle(4, 0xbdfff0, al);
+                    fx.moveTo(r.x + Math.cos(x.a + 1.7) * 30, r.y + Math.sin(x.a + 1.7) * 30);
+                    fx.lineTo(r.x + Math.cos(x.a + 1.7) * 120, r.y + Math.sin(x.a + 1.7) * 120);
+                }
+                else if (/laser|ultima|lantern|beam|grapple|chain/.test(k)) {
+                    fx.lineStyle(18 * al + 2, 0xc9a6ff, al * 0.6);
+                    fx.moveTo(r.x, r.y);
+                    fx.lineTo(r.x + Math.cos(x.a) * 650, r.y + Math.sin(x.a) * 650);
+                    fx.lineStyle(4 * al, 0xffffff, al);
+                    fx.moveTo(r.x, r.y);
+                    fx.lineTo(r.x + Math.cos(x.a) * 650, r.y + Math.sin(x.a) * 650);
+                }
+                else if (/nova|tsunami|sonar|ripple|frost|whirl|disco|stars|ink|heal|shield|glow|shapeshift|wings/.test(k)) {
+                    const color = k === 'ink' ? 0x2a1d4a : k === 'heal' ? 0x7dffc8 : k === 'disco' ? 0xff6fd8 : 0x9be8ff;
+                    for (let j = 0; j < 3; j++) {
+                        fx.lineStyle(5 * al, color, al * (1 - j * 0.25));
+                        fx.drawCircle(r.x, r.y, 24 + Math.max(0, t - j * 0.12) * 190);
+                    }
+                }
+                else if (k === 'missiles')
+                    fan(5, 0.4, 7, 0xff6b35);
+                else if (k === 'breath')
+                    fan(7, 0.09, 7, 0x55e0ee);
+                else if (k === 'duck') {
+                    fx.lineStyle(4, 0xffd45e, al);
+                    fx.beginFill(0xffd45e, al * 0.25);
+                    const y = r.y - 260 + Math.min(1, t * 2) * 200;
+                    fx.drawEllipse(r.x + 130, y, 62, 40);
+                    fx.drawCircle(r.x + 165, y - 42, 28);
+                    fx.endFill();
+                }
+                else if (k === 'hammer') {
+                    const a = x.a - 2 + Math.min(1, t * 2.5) * 2, hx = r.x + Math.cos(a) * 105, hy = r.y + Math.sin(a) * 105;
+                    fx.lineStyle(7, 0xc79a6b, al);
+                    fx.moveTo(r.x, r.y);
+                    fx.lineTo(hx, hy);
+                    fx.lineStyle(4, 0xff8fa3, al);
+                    fx.beginFill(0xff8fa3, al * 0.3);
+                    fx.drawCircle(hx, hy, 32);
+                    fx.endFill();
+                }
+                else if (k === 'dash')
+                    fan(1, 0, 8, 0xcfe8ff);
+                else
+                    fan(k === 'octa' ? 8 : k === 'quad' ? 4 : k === 'triple' ? 3 : 1, k === 'octa' ? Math.PI / 4 : 0.22, k === 'cannon' ? 16 : 8, 0xcfe8ff);
+            }
+            fx.lineStyle(0);
+        }
+        // enemies other players have beaten: a flash, a shrinking husk, pieces flying off
+        const deaths = [], husk = new PIXI.Graphics();
+        remoteLayer.addChild(husk);
+        function drawDeaths(now) {
+            husk.clear();
+            for (let i = deaths.length - 1; i >= 0; i--) {
+                const e = deaths[i], t = (now - e.at) / 800;
+                if (t >= 1) {
+                    deaths.splice(i, 1);
+                    continue;
+                }
+                const al = 1 - t, R = e.r;
+                husk.lineStyle(0);
+                husk.beginFill(0xffffff, al * al * 0.8);
+                husk.drawCircle(e.x, e.y, R * (1 - t) * 1.2);
+                husk.endFill();
+                husk.lineStyle(4 * al + 1, 0xff6b7d, al);
+                husk.drawCircle(e.x, e.y, R * (1 + t * 2.2));
+                for (let k = 0; k < 9; k++) {
+                    const a = k * 0.7 + e.x, d = R * (0.6 + t * 3), px = e.x + Math.cos(a) * d, py = e.y + Math.sin(a) * d + t * t * 40;
+                    husk.lineStyle(3, 0xffc9a0, al);
+                    husk.moveTo(px, py);
+                    husk.lineTo(px + Math.cos(a + t * 7) * R * 0.35, py + Math.sin(a + t * 7) * R * 0.35);
+                }
+            }
+            husk.lineStyle(0);
+        }
+        function died(x, y, r) { if (connected)
+            send({ t: 'die', x: Math.round(x), y: Math.round(y), r: Math.round(r) }); }
         function update(dt, now) {
             setHud();
             feedEl.style.display = ctx.isCommandOpen() ? 'none' : 'flex';
@@ -657,6 +870,10 @@
             if (typingEl.textContent !== line)
                 typingEl.textContent = line;
             partyMenu();
+            partyMates(dt, now);
+            hearts(now);
+            drawAttacks(now);
+            drawDeaths(now);
             if (connected && members.length && now - lastCo > 200) {
                 lastCo = now;
                 const co = ctx.coState();
@@ -751,7 +968,7 @@
                     if (!connected)
                         return [['Parties need a multiplayer connection.', 'err']];
                     const a = (args[0] || 'list').toLowerCase();
-                    if (a !== 'invite' && a !== 'accept' && a !== 'leave' && a !== 'list' && a !== 'keep')
+                    if (a !== 'invite' && a !== 'accept' && a !== 'leave' && a !== 'list' && a !== 'keep' && a !== 'quick' && a !== 'decline')
                         return [['Usage: /party invite <name> | accept | leave | list', 'err']];
                     if (a === 'invite' || a === 'accept')
                         send({ t: 'caves', c: ctx.myCaves() });
@@ -827,6 +1044,7 @@
         return {
             update, command, chat, setTyping,
             // online the server decides, solo it's your own save so the name is enough
+            attack, died,
             sendCaves() { if (connected)
                 send({ t: 'caves', c: ctx.myCaves() }); },
             isDev: () => connected ? role !== null : cfg.name.trim().toLowerCase() === 'iamdev',

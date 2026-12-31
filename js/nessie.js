@@ -87,6 +87,7 @@
             ctx.burstBubbles(x, y, 60);
             ctx.playBlip();
             ctx.popText('NESSIE DEFEATED', 'good');
+            ctx.died?.(x, y, 160);
             ctx.addXP(12000, 'Nessie beaten!');
             ctx.onDefeat();
         }
@@ -520,6 +521,6 @@
             ctx.popText('NESSIE WAKES', 'warn');
             ctx.playBlip();
         }
-        return { summon, update, hit, target, beam, blast, disarm, dizzy, near, get state() { return { x, y, hp, hearts, awake, dead, phase, shield }; } };
+        return { get max() { return HEARTS; }, summon, update, hit, target, beam, blast, disarm, dizzy, near, get state() { return { x, y, hp, hearts, awake, dead, phase, shield }; } };
     };
 })(window);
