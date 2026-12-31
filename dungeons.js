@@ -536,6 +536,7 @@
                 save.form = FORM_ORDER[(FORM_ORDER.indexOf(save.form) + 1) % FORM_ORDER.length];
                 persist();
                 ctx.cast(id);
+                ctx.onCast(id);
                 popText(FORMS[save.form].name, 'flip');
                 playBlip();
             }
@@ -548,6 +549,7 @@
                 player.vx += Math.cos(a) * 12;
                 player.vy += Math.sin(a) * 12;
                 ctx.cast(id);
+                ctx.onCast(id);
                 playBlip();
             }
             else if (id === 'glow') {
@@ -555,6 +557,7 @@
                 persist();
                 if (save.glow)
                     ctx.cast(id);
+                ctx.onCast(id);
                 popText(save.glow ? 'Biolight on' : 'Biolight off', 'flip');
             }
             else if (id === 'shield') {
@@ -564,11 +567,13 @@
                 shieldCd = devRoom ? 0 : 720;
                 burstBubbles(player.x, player.y, 16);
                 ctx.cast(id);
+                ctx.onCast(id);
                 popText('Bubble Shield!', 'flip');
                 playBlip();
             }
             else if (id === 'wings') {
                 ctx.cast(id);
+                ctx.onCast(id);
                 popText('Sea Wings!', 'flip');
             }
         }
@@ -591,9 +596,11 @@
             TM[id] = ab.dur || 0;
             if (id === 'shoot') {
                 ctx.cast(id);
+                ctx.onCast(id);
                 return;
             }
             ctx.cast(id);
+            ctx.onCast(id);
             burstBubbles(player.x, player.y, 12);
             if (!(id === 'sonar' && !active))
                 popText(ab.name + '!', 'flip');
@@ -787,6 +794,7 @@
                 return false;
             M.guards.splice(k, 1);
             burstBubbles(e.x, e.y, 8);
+            ctx.died(e.x, e.y, e.r);
             gain((e.role === 'tank' ? 2 : 1) * (2 + M.d.id));
             if (e.role === 'bomber' && M.d.id >= 3 && !e.post && dif().shooter > 0)
                 for (let i = 0; i < 6; i++)
@@ -2576,6 +2584,7 @@
             if (!active || !M || cutNow() || M.fireCd > 0 || ctx.armed())
                 return;
             M.fireCd = 11 / (TM.rapid > 0 ? 2.6 : 1) / rateMul();
+            ctx.attack(TM.octa > 0 ? 'octa' : TM.quad > 0 ? 'quad' : TM.triple > 0 ? 'triple' : 'shoot');
             const a = player.displayAngle, pierce = TM.pierce > 0;
             const spread = TM.octa > 0 ? [0, 1, 2, 3, 4, 5, 6, 7].map(i => i * Math.PI / 4)
                 : TM.quad > 0 ? [-0.36, -0.12, 0.12, 0.36]
@@ -4865,7 +4874,7 @@
             get _state() { return M; },
             get menuOpen() { return menuOpen; },
             resetUpgrades,
-            cave, activate, update, updatePlayer, handleKey, fire, look, speedMul, gravityMul, levelBonus, eatMul, depth, command, DUNGEONS, party, ownCaves, get showing() { return !!scene; }, focus, bossRoom, preview, coState, coApply, coId
+            cave, activate, update, updatePlayer, handleKey, fire, look, speedMul, gravityMul, levelBonus, eatMul, depth, command, DUNGEONS, party, ownCaves, hearts: () => active && M ? [M.php, maxHp()] : [maxHp(), maxHp()], get showing() { return !!scene; }, focus, bossRoom, preview, coState, coApply, coId
         };
     };
 })(window);

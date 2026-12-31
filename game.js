@@ -2281,10 +2281,19 @@
     });
     const dungeons = MoceanDungeons({
         realm: () => realm,
-        usePower: (id) => majic.use(id) || powers.use(id),
-        armed: () => majic.armed(), slash: () => majic.slash(),
+        attack: (id) => mp.attack(id, player.displayAngle),
+        usePower: (id) => {
+            const used = majic.use(id) || powers.use(id);
+            if (used)
+                mp.attack(id, player.displayAngle);
+            return used;
+        },
+        armed: () => majic.armed(), slash: () => { const cut = majic.slash(); if (cut)
+            mp.attack('sword', player.displayAngle); return cut; },
         onClear: () => mp.sendCaves(),
+        died: (x, y, r) => mp.died(x, y, r),
         pvpOn: () => mp.pvp, bossNear: () => nessie.near(), ultimaTier: () => quest.tier,
+        onCast: (id) => mp.attack(id, player.displayAngle),
         cast: (id) => anim.play(id), aim: (a) => powers.aim(a),
         seaBeam: (a, len, dmg) => nessie.beam(player.x, player.y, a, len, dmg),
         app, world, player, keys, view, rand, randi, clamp, lerpAngle, floorY,
@@ -2322,6 +2331,7 @@
         coState: () => dungeons.coState(),
         coApply: (s) => dungeons.coApply(s),
         myCaves: () => dungeons.ownCaves(),
+        myHearts: () => !dungeons.active && nessie.near() ? [nessie.state.hearts, nessie.max] : dungeons.hearts(),
         isStarted: () => gameStarted && !arrival,
         isCommandOpen: () => commandOpen,
         print: (text, cls) => printLine(text, cls),
@@ -2330,6 +2340,7 @@
     });
     const quest = MoceanQuest({ app, world, player, floorY, burstBubbles, popText, playBlip, cleared: (id) => dungeons.cave.owns(id) });
     const nessie = MoceanNessie({
+        died: (x, y, r) => mp.died(x, y, r),
         app, g: lochNessG, label: lochNessLabel, player, floorY, burstBubbles, popText, addXP, playBlip,
         shielded: () => dungeons.cave.shielded() || powers.charging(),
         onDefeat: () => quest.nessieDown(),
