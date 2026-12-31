@@ -117,6 +117,41 @@ function broadcast(obj, exceptId) {
 }
 const roleOf = (p) => p.owner ? 'owner' : Object.hasOwn(granted, p.token) ? 'dev' : null;
 const sys = (p, text) => send(p.ws, { t: 'sys', text });
+function uniqueName(want, self) {
+    const taken = (n) => [...players.values()].some(o => o !== self && o.name.toLowerCase() === n.toLowerCase());
+    let name = want;
+    for (let i = 2; taken(name); i++)
+        name = want.slice(0, 12) + i;
+    return name;
+}
+const renames = new Map();
+function rename(p, want) {
+    clearTimeout(renames.get(p));
+    if (players.get(p.id) !== p)
+        return;
+    const wait = 2000 - (Date.now() - p.lastName);
+    if (wait > 0) {
+        renames.set(p, setTimeout(() => rename(p, want), wait));
+        return;
+    }
+    const n = uniqueName(want, p);
+    if (n === p.name)
+        return;
+    p.lastName = Date.now();
+    p.name = n;
+    if (Object.hasOwn(granted, p.token)) {
+        granted[p.token] = n;
+        savePerms();
+    }
+    broadcast({ t: 'name', id: p.id, name: n }, p.id);
+    send(p.ws, { t: 'name', id: p.id, name: n });
+    const party = parties.get(p);
+    if (party)
+        partyUpdate(party);
+}
+// quick match: whoever is looking gets paired up, up to four
+let seeking = null;
+const open = new WeakSet();
 // parties: up to four players who share cave clears while they stay together
 const PARTY_MAX = 4, INVITE_MS = 60000;
 const parties = new Map(), caves = new Map(), invites = new Map();
@@ -165,6 +200,32 @@ function partyCommand(p, action, target) {
         leaveParty(p);
         return;
     }
+    if (action === 'decline') {
+        const inv = invites.get(p);
+        invites.delete(p);
+        if (inv)
+            sys(inv.from, p.name + ' declined your invite.');
+        return;
+    }
+    if (action === 'quick') {
+        if (parties.has(p))
+            return sys(p, 'You are already in a party.');
+        let party = [...parties.values()].find(x => open.has(x) && x.size < PARTY_MAX);
+        if (!party && seeking && seeking !== p && players.get(seeking.id) === seeking && !parties.has(seeking))
+            party = new Set([seeking]);
+        if (!party) {
+            seeking = p;
+            return sys(p, 'Looking for a party\u2026 you will join as soon as someone else searches.');
+        }
+        seeking = null;
+        open.add(party);
+        party.add(p);
+        for (const o of party) {
+            parties.set(o, party);
+            sys(o, p.name + ' joined the party.');
+        }
+        return partyUpdate(party);
+    }
     if (action === 'invite') {
         const o = [...players.values()].find(q => q !== p && q.name.toLowerCase() === target.toLowerCase());
         if (!o)
@@ -175,6 +236,7 @@ function partyCommand(p, action, target) {
             return sys(p, 'Your party is full.');
         invites.set(o, { from: p, at: Date.now() });
         sys(o, p.name + ' invited you to a party. Type /party accept');
+        send(o.ws, { t: 'invite', from: p.name });
         return sys(p, 'Invited ' + o.name + '.');
     }
     if (action === 'accept') {
@@ -313,6 +375,7 @@ wss.on('connection', (ws, req) => {
             if (denied)
                 p.name = 'Fish' + p.id;
             p.joined = true;
+            p.name = uniqueName(p.name, p);
             players.set(p.id, p);
             if (Object.hasOwn(granted, p.token) && granted[p.token] !== p.name) {
                 granted[p.token] = p.name;
@@ -356,6 +419,25 @@ wss.on('connection', (ws, req) => {
             for (const o of parties.get(p) || [])
                 if (o !== p && o.s && o.s[8] === m.s?.c)
                     send(o.ws, { t: 'co', s: m.s });
+        }
+        else if (m.t === 'hp') {
+            const clamp = (v) => Math.max(0, Math.min(40, Math.floor(Number(v)) || 0));
+            for (const o of parties.get(p) || [])
+                if (o !== p)
+                    send(o.ws, { t: 'hp', h: clamp(m.h), m: clamp(m.m), name: p.name });
+        }
+        else if (m.t === 'atk') {
+            const k = String(m.k).slice(0, 20), a = Number(m.a) || 0;
+            for (const o of players.values())
+                if (o !== p && o.s && p.s && o.s[8] === p.s[8])
+                    send(o.ws, { t: 'atk', k, a, by: p.id });
+        }
+        else if (m.t === 'die') {
+            const x = Number(m.x) || 0, y = Number(m.y) || 0, r = Math.max(5, Math.min(200, Number(m.r) || 20));
+            // inside a cave only a party shares the same maze, so only they can place it
+            for (const o of players.values())
+                if (o !== p && o.s && p.s && o.s[8] === p.s[8] && (!p.s[8] || parties.get(p)?.has(o)))
+                    send(o.ws, { t: 'die', x, y, r });
         }
         else if (m.t === 'caves') {
             if (!Array.isArray(m.c))
@@ -415,19 +497,13 @@ wss.on('connection', (ws, req) => {
         }
         else if (m.t === 'name') {
             const n = cleanName(m.name);
-            if (!n || n === p.name || now - p.lastName < 2000)
+            if (!n)
                 return;
             if (reserved(n) && !p.owner) {
                 send(ws, { t: 'sys', text: 'That name is reserved.' });
                 return send(ws, { t: 'name', id: p.id, name: p.name });
             }
-            p.lastName = now;
-            p.name = n;
-            if (Object.hasOwn(granted, p.token)) {
-                granted[p.token] = n;
-                savePerms();
-            }
-            broadcast({ t: 'name', id: p.id, name: n }, p.id);
+            rename(p, n);
         }
     });
     ws.on('close', () => {

@@ -912,3 +912,10 @@ body.cutting #cave-compass{ visibility:hidden; }
 #ability-scene button{ min-height:52px; padding:12px 40px; border-radius:30px; border:2px solid #ffe28a; background:rgba(8,40,70,0.9); color:#fff; font:700 16px 'Roboto Mono', monospace; letter-spacing:1px; cursor:pointer; }
 #ability-scene button[hidden]{ display:block; visibility:hidden; }
 body.cutting [id*="pvp"]{ visibility:hidden; }
+
+.mate-arrow{ position:fixed; z-index:8; transform:translate(-50%,-50%); pointer-events:none; text-align:center; white-space:nowrap; color:#7dffc8; font:12px 'Roboto Mono', monospace; text-shadow:0 1px 4px #000; }
+.mate-arrow i{ display:block; font-style:normal; font-size:24px; line-height:1; }
+body.cutting .mate-arrow{ visibility:hidden; }
+#mate-hearts{ position:fixed; z-index:9; transform:translate(-50%,-100%); pointer-events:none; white-space:nowrap; color:#ff6b7d; font-size:18px; letter-spacing:2px; padding:3px 10px; border-radius:12px; background:rgba(3,18,36,0.8); }
+#mate-hearts[hidden]{ display:none; }
+body.cutting #mate-hearts{ visibility:hidden; }
