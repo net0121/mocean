@@ -6,9 +6,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>mocean.</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="vendor/fonts.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -16,63 +16,51 @@
   <div id="water-bg"></div>
   <div id="pixi-root"></div>
 
-  <!-- TS -->
   <div id="title-screen" class="screen-active">
     <div class="title-content">
-      <h1 id="title-text" class="watery-title" data-text="mocean">mocean.</h1>
+      <h1 id="title-text" class="logo" aria-label="mocean."><span style="--i:0" aria-hidden="true">m</span><span style="--i:1" aria-hidden="true">o</span><span style="--i:2" aria-hidden="true">c</span><span style="--i:3" aria-hidden="true">e</span><span style="--i:4" aria-hidden="true">a</span><span style="--i:5" aria-hidden="true">n</span><span style="--i:6" aria-hidden="true">.</span></h1>
       <p class="tagline">strange water world!</p>
       <button id="play-button" class="play-btn">Play</button>
       <button id="options-button" class="options-btn">Options</button>
       <div id="online-count" class="online-count"><span class="dot"></span><span id="online-text">Checking server&hellip;</span></div>
-      <div class="version">v2.0.0 (soft) RELEASE</div>
+    
     </div>
+    <div id="spectate" hidden>
+      <span id="spectate-text"></span>
+      <button id="spectate-next" type="button">Next</button>
+    </div>
+    <div class="version">v2.0.0 (soft) RELEASE</div>
   </div>
 
-  <!-- Options (Gotta fix) -->
   <div id="options-screen" class="screen-hidden">
     <div class="options-content">
       <h2>Options</h2>
-      <div class="option-group">
-        <label for="volume-slider">Master Volume</label>
-        <input type="range" id="volume-slider" min="0" max="100" value="100">
+      <div class="tabs">
+        <button type="button" class="tab active" data-tab="game">Game</button>
+        <button type="button" class="tab" data-tab="online">Online</button>
       </div>
-      <div class="option-group">
-        <label for="difficulty-select">Difficulty</label>
-        <select id="difficulty-select">
-          <option value="peaceful">Peaceful</option>
-          <option value="normal">Normal</option>
-          <option value="hard">Hard</option>
-        </select>
-      </div>
-      <div class="option-group">
-        <label>
-          <input type="checkbox" id="show-hints-checkbox" checked>
-          Show Control Hint
+      <section data-panel="game">
+        <label class="row slider"><span>Volume</span><output for="volume-slider">100%</output><input type="range" id="volume-slider" min="0" max="100" value="100"></label>
+        <label class="row slider"><span>Brightness</span><output for="brightness-slider">100%</output><input type="range" id="brightness-slider" min="50" max="150" value="100"></label>
+        <label class="row"><span>Difficulty</span>
+          <select id="difficulty-select">
+            <option value="peaceful">Peaceful</option>
+            <option value="normal" selected>Normal</option>
+            <option value="hard">Hard</option>
+          </select>
         </label>
-      </div>
-      <div class="option-group">
-        <label>
-          <input type="checkbox" id="mp-enabled-checkbox" checked>
-          Online Multiplayer
-        </label>
-      </div>
-      <div class="option-group">
-        <label for="name-input">Player Name</label>
-        <input type="text" id="name-input" maxlength="16" placeholder="Your name" autocomplete="off" spellcheck="false">
-      </div>
-      <div class="option-group">
-        <label>
-          <input type="checkbox" id="name-tags-checkbox" checked>
-          Show Name Tags
-        </label>
-      </div>
-      <div class="option-group">
-        <label for="server-input">Server (optional)</label>
-        <input type="text" id="server-input" placeholder="blank = this page's server" autocomplete="off" spellcheck="false">
-      </div>
-      <button id="back-button" class="back-btn">Back</button>
+      </section>
+      <section data-panel="online" hidden>
+        <label class="row switch"><span>Multiplayer</span><input type="checkbox" id="mp-enabled-checkbox" checked></label>
+        <label class="row switch"><span>Name tags</span><input type="checkbox" id="name-tags-checkbox" checked></label>
+        <label class="row"><span>Name</span><input type="text" id="name-input" maxlength="16" placeholder="Your name" autocomplete="off" spellcheck="false"></label>
+        <label class="row"><span>Server</span><input type="text" id="server-input" placeholder="Default" autocomplete="off" spellcheck="false"></label>
+      </section>
+      <button id="back-button" class="back-btn">Done</button>
     </div>
   </div>
+
+  <div id="arrival" hidden></div>
 
   <div id="hud">
     <div class="label">Depth</div>
@@ -94,12 +82,11 @@
 
   <div id="creature-tooltip"></div>
 
-  <div id="instructions">Arrow keys to swim &nbsp;&bull;&nbsp; Space to jump out of the water,&nbsp;&bull;&nbsp; eat fish &amp; &nbsp;&bull;&nbsp; follow the compass through 25 caves to unlock new abilities &nbsp;&bull;&nbsp; hover you mouse over a creature to see what it is &nbsp;&bull;&nbsp; every 3 levels pick an upgrade &nbsp;&bull;&nbsp; / for commands &nbsp;&bull;&nbsp; Enter to chat online</div>
-
   <div id="touch-controls">
     <div class="touch-area" id="touch-area"></div>
-    <div class="touch-hint">Hold anywhere to swim that way</div>
     <button id="jump-button" type="button">Jump</button>
+    <button id="shoot-button" type="button" hidden>Shoot</button>
+    <button id="ingame-options" type="button" hidden>Options</button>
   </div>
 
   <button id="chat-button" type="button" aria-label="Chat">Chat</button>
@@ -109,17 +96,26 @@
   <div id="command-prompt" class="command-hidden">
     <div class="command-container">
       <div class="command-output" id="command-output"></div>
-      <input type="text" id="command-input" placeholder="Type to chat, or start with / for a command" autocomplete="off" spellcheck="false">
+      <input type="text" id="command-input" placeholder="Chat or /command" autocomplete="off" spellcheck="false">
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/pixi.js@7.x/dist/pixi.min.js"></script>
-  <script src="fish.js"></script>
-  <script src="biomes.js"></script>
-  <script src="water.js"></script>
-  <script src="dungeons.js"></script>
-  <script src="sky.js"></script>
-  <script src="multiplayer.js"></script>
-  <script src="game.js"></script>
+  <script src="vendor/pixi.min.js"></script>
+  <script src="js/fish.js"></script>
+  <script src="js/biomes.js"></script>
+  <script src="js/water.js"></script>
+  <script src="js/dungeons.js"></script>
+  <script src="js/powers.js"></script>
+  <script src="js/majic.js"></script>
+  <script src="js/mimic.js"></script>
+  <script src="js/realm.js"></script>
+  <script src="js/nessie.js"></script>
+  <script src="js/quest.js"></script>
+  <script src="js/anim.js"></script>
+  <script src="js/sky.js"></script>
+  <script src="js/multiplayer.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/menus.js"></script>
+  <script src="js/offline.js"></script>
 </body>
 </html>
