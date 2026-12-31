@@ -1,4 +1,5 @@
 :root{
+  --title-font:'Trebuchet MS','Fira Sans',sans-serif;
   --foam:#dff6ff;
   --ink:#06121c;
 }
@@ -22,8 +23,6 @@ html,body{
   display:block;
   touch-action:none;
 }
-
-/* title screen */
 
 #title-screen, #options-screen {
   position:fixed; inset:0;
@@ -62,65 +61,6 @@ html,body{
   position:relative;
 }
 
-.watery-title {
-  position:relative;
-  font-size:72px;
-  font-weight:700;
-  margin:0 0 12px 0;
-  background:linear-gradient(120deg, #7fe8d4, #72d0ff, #5fa8ff, #9be8ff, #72d0ff, #7fe8d4);
-  background-size:300% 100%;
-  -webkit-background-clip:text;
-  -webkit-text-fill-color:transparent;
-  background-clip:text;
-  text-shadow:0 0 20px rgba(127,232,212,0.3);
-  animation:wave 3.4s ease-in-out infinite, shimmer 5s linear infinite;
-  letter-spacing:4px;
-}
-
-.watery-title::after{
-  content:attr(data-text);
-  position:absolute;
-  left:0; top:0; width:100%;
-  background:inherit;
-  background-clip:text;
-  -webkit-background-clip:text;
-  -webkit-text-fill-color:transparent;
-  opacity:0.45;
-  filter:blur(6px);
-  animation:wave 3.4s ease-in-out infinite reverse, shimmer 5s linear infinite;
-  pointer-events:none;
-}
-
-.tagline {
-  color:rgba(223,246,255,0.65);
-  font-size:16px;
-  letter-spacing:2px;
-  margin:0 0 40px 0;
-  text-transform:uppercase;
-}
-
-.version {
-  position:absolute;
-  bottom:12px;
-  right:16px;
-  color:rgba(223,246,255,0.4);
-  font-size:11px;
-  font-family:'Roboto Mono', monospace;
-  letter-spacing:0.5px;
-}
-
-@keyframes wave {
-  0%, 100% { transform:translateY(0px) skewX(0deg); }
-  25% { transform:translateY(-6px) skewX(0.6deg); }
-  50% { transform:translateY(-10px) skewX(0deg); }
-  75% { transform:translateY(-4px) skewX(-0.6deg); }
-}
-
-@keyframes shimmer {
-  0% { background-position:0% 50%; }
-  100% { background-position:300% 50%; }
-}
-
 .play-btn, .options-btn, .back-btn {
   background:linear-gradient(135deg, #ff9d5c, #ffc08f);
   color:#000;
@@ -146,61 +86,7 @@ html,body{
   transform:translateY(0);
 }
 
-.options-content {
-  padding:40px 60px;
-  max-width:400px;
-}
 
-.options-content h2 {
-  color:var(--foam);
-  font-size:28px;
-  margin:0 0 30px 0;
-}
-
-.option-group {
-  margin-bottom:25px;
-  text-align:left;
-  color:var(--foam);
-}
-
-.option-group label {
-  display:block;
-  margin-bottom:8px;
-  font-size:14px;
-  font-weight:600;
-}
-
-.option-group input[type="range"],
-.option-group select {
-  width:100%;
-  height:8px;
-  border-radius:5px;
-  background:rgba(223,246,255,0.2);
-  border:1px solid rgba(223,246,255,0.4);
-  outline:none;
-  cursor:pointer;
-  accent-color:#ff9d5c;
-}
-
-.option-group input[type="checkbox"] {
-  margin-right:10px;
-  cursor:pointer;
-  accent-color:#ff9d5c;
-}
-
-.option-group select {
-  padding:8px 12px;
-  color:var(--foam);
-  background:rgba(6,18,28,0.8);
-  cursor:pointer;
-}
-
-.option-group select option {
-  background:#021019;
-  color:var(--foam);
-}
-
-/* cummand promt :D */
 
 #command-prompt {
   position:fixed;
@@ -272,8 +158,6 @@ html,body{
 
 #command-input::placeholder { color:rgba(255,255,255,0.45); }
 
-/* hud */
-
 #hud{
   position:fixed; top:14px; left:14px;
   color:var(--foam);
@@ -287,7 +171,6 @@ html,body{
 #hud .label{ opacity:0.85; font-size:11px; text-transform:uppercase; letter-spacing:1.5px; }
 #hud .value{ font-size:20px; font-weight:600; }
 
-/* fake 24 hour digital clock for day/night cycle */
 #daynight-clock {
   margin-top:14px;
   font-family:'Roboto Mono', monospace;
@@ -319,8 +202,6 @@ html,body{
   0%, 100% { background-position:0% 50%; }
   50% { background-position:100% 50%; }
 }
-
-/* xp n levels */
 
 #xp-panel{
   margin-top:10px;
@@ -431,19 +312,6 @@ html,body{
   z-index:30;
 }
 
-#instructions{
-  position:fixed; left:50%; bottom:30px; transform:translateX(-50%);
-  color:var(--foam); background:rgba(2,16,25,0.55);
-  border:1px solid rgba(223,246,255,0.25);
-  padding:10px 18px; border-radius:20px;
-  font-size:13px; letter-spacing:0.3px;
-  pointer-events:none; user-select:none;
-  transition:opacity 1.2s ease;
-  z-index:5;
-}
-#instructions.hide{ opacity:0; }
-
-/* mobile controls (might scrap this one) */
 
 #touch-controls{
   position:fixed;
@@ -464,20 +332,6 @@ html,body{
   -webkit-tap-highlight-color:transparent;
 }
 
-.touch-hint {
-  position:fixed;
-  bottom:100px;
-  left:50%;
-  transform:translateX(-50%);
-  color:rgba(223,246,255,0.6);
-  font-size:13px;
-  letter-spacing:1px;
-  pointer-events:none;
-  text-transform:uppercase;
-  text-align:center;
-  transition:opacity 0.6s ease;
-}
-
 .touch-knob {
   position:fixed;
   left:0; top:0;
@@ -496,14 +350,11 @@ html,body{
 
 @media (pointer:coarse){
   .touch-area { display:block; }
-  .touch-hint { display:block; }
 }
 @media (pointer:fine){
   .touch-area { display:none; }
-  .touch-hint { display:none; }
 }
 
-/* Fullscreen toggle*/
 #fullscreen-button{
   position:fixed;
   left:max(14px, env(safe-area-inset-left));
@@ -524,7 +375,6 @@ html,body{
 }
 #fullscreen-button:active{ background:rgba(255,157,92,0.5); }
 
-/* mobile jump button */
 #jump-button{
   position:fixed;
   right:24px;
@@ -550,8 +400,6 @@ html,body{
   #jump-button{ display:block; }
 }
 
-/* caves */
-
 #ability-bar{
   position:fixed; right:14px; bottom:140px;
   display:none; flex-direction:column; flex-wrap:wrap-reverse; align-items:flex-end; align-content:flex-start; gap:5px;
@@ -568,7 +416,7 @@ html,body{
   cursor:pointer; touch-action:none; user-select:none;
 }
 .ability-chip.on{ border-color:#ffc08f; box-shadow:0 0 10px rgba(255,157,92,0.5); color:#ffc08f; }
-.ability-chip.cd{   /* fills left-to-right as the cooldown recovers (--cd is set from dungeons.js) */
+.ability-chip.cd{
   background:linear-gradient(90deg, rgba(255,157,92,0.38) var(--cd,0%), rgba(2,16,25,0.65) var(--cd,0%));
   color:rgba(223,246,255,0.7);
 }
@@ -595,21 +443,17 @@ html,body{
 #ability-banner .ab-desc{ color:rgba(223,246,255,0.8); font-size:14px; margin-top:6px; font-family:'Roboto Mono', monospace; }
 #ability-banner.show{ animation:levelPop 3.4s ease-out forwards; }
 
-/* ---- cave hearts, boss bar, compass ---- */
-#cave-hud{ position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:7; text-align:center;
+#cave-hud, #nessie-hud{ position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:7; text-align:center;
   font-family:'Roboto Mono', monospace; pointer-events:none; user-select:none; text-shadow:0 1px 4px rgba(0,0,0,0.8); }
-#cave-hud .hearts{ color:#ff6b7a; font-size:22px; letter-spacing:4px; }
-#cave-hud .hearts span{ color:rgba(255,255,255,0.2); }
-#cave-hud .boss-name{ color:#ffc08f; font-size:13px; letter-spacing:2px; text-transform:uppercase; margin-top:6px; }
-#cave-hud .boss-bar{ width:280px; height:10px; margin:4px auto 0; background:rgba(2,16,25,0.7); border:1px solid rgba(223,246,255,0.35); border-radius:6px; overflow:hidden; }
-#cave-hud .boss-bar div{ height:100%; background:linear-gradient(90deg,#ff4a4a,#ff9d5c); transition:width 0.15s ease; }
+#cave-hud .hearts, #nessie-hud .hearts{ color:#ff6b7a; font-size:22px; letter-spacing:4px; }
+#cave-hud .hearts span, #nessie-hud .hearts span{ color:rgba(255,255,255,0.2); }
+#cave-hud .boss-name, #nessie-hud .boss-name{ color:#ffc08f; font-size:13px; letter-spacing:2px; text-transform:uppercase; margin-top:6px; }
+#cave-hud .boss-bar, #nessie-hud .boss-bar{ width:280px; height:10px; margin:4px auto 0; background:rgba(2,16,25,0.7); border:1px solid rgba(223,246,255,0.35); border-radius:6px; overflow:hidden; }
+#cave-hud .boss-bar div, #nessie-hud .boss-bar div{ height:100%; background:linear-gradient(90deg,#ff4a4a,#ff9d5c); transition:width 0.15s ease; }
 #cave-compass{ position:fixed; z-index:8; transform:translate(-50%,-50%); text-align:center; pointer-events:none; user-select:none;
   color:var(--foam); font-family:'Roboto Mono', monospace; text-shadow:0 1px 4px rgba(0,0,0,0.9); }
 #cave-compass .cc-arrow{ font-size:26px; color:#ffc08f; line-height:1; }
 #cave-compass .cc-label{ font-size:12px; margin-top:2px; white-space:nowrap; }
-#cave-compass .cc-where{ font-size:10px; opacity:0.7; white-space:nowrap; }
-
-/* biomes */
 
 #cave-hud .boss-name.legend{ color:#ffd36a; font-size:15px; letter-spacing:3px; text-shadow:0 0 12px rgba(255,211,106,0.6), 0 1px 4px rgba(0,0,0,0.9); }
 #cave-hud .boss-bar.legend{ width:380px; height:12px; border-color:rgba(255,211,106,0.7); box-shadow:0 0 10px rgba(255,211,106,0.25); }
@@ -633,15 +477,13 @@ html,body{
 #biome-banner .bb-big{ color:var(--foam); font-size:34px; font-weight:700; letter-spacing:3px; }
 #biome-banner.show{ animation:levelPop 3s ease-out forwards; }
 
-/*level upgrades*/
-
 #cave-hud .boss-name .boss-tag{ display:block; font-size:10px; letter-spacing:2px; color:#ff9d9d; margin-top:2px; text-shadow:0 1px 4px rgba(0,0,0,0.9); }
 #cave-hud .boss-name.shielded .boss-tag{ color:#9be8ff; }
 #cave-hud .boss-bar.elite{ position:relative; width:480px; height:14px; border-color:rgba(255,140,120,0.8); box-shadow:0 0 12px rgba(255,90,70,0.3); }
 #cave-hud .boss-bar.elite div{ background:linear-gradient(90deg,#d62a2a,#ff6a3a 60%,#ffb36b); }
 #cave-hud .boss-bar.elite.legend{ width:560px; height:16px; border-color:rgba(255,211,106,0.9); box-shadow:0 0 16px rgba(255,211,106,0.35); }
 #cave-hud .boss-bar.elite.legend div{ background:linear-gradient(90deg,#e0561f,#ffb03a 55%,#ffe28a); }
-#cave-hud .boss-bar.elite::after{          /* shield-phase markers at 2/3 and 1/3 health */
+#cave-hud .boss-bar.elite::after{
   content:''; position:absolute; inset:0; pointer-events:none;
   background:linear-gradient(90deg, transparent calc(33.3% - 1px), rgba(255,255,255,0.7) calc(33.3% - 1px), rgba(255,255,255,0.7) calc(33.3% + 1px), transparent calc(33.3% + 1px),
                                     transparent calc(66.6% - 1px), rgba(255,255,255,0.7) calc(66.6% - 1px), rgba(255,255,255,0.7) calc(66.6% + 1px), transparent calc(66.6% + 1px));
@@ -657,7 +499,7 @@ html,body{
   position:fixed; inset:0; z-index:60;
   display:none; align-items:center; justify-content:center;
   background:rgba(2,10,18,0.72);
-  backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px);
   font-family:'Roboto Mono', monospace;
 }
 #upgrade-menu .up-box{ text-align:center; padding:28px 30px 20px; max-width:96vw; }
@@ -682,13 +524,11 @@ html,body{
 #upgrade-menu .up-desc{ font-size:12px; line-height:1.4; color:rgba(223,246,255,0.8); min-height:34px; }
 #upgrade-menu .up-stat{ font-size:12px; color:#ffd36a; margin-top:10px; }
 #upgrade-menu .up-lvl{ font-size:10px; letter-spacing:1px; color:rgba(223,246,255,0.5); margin-top:6px; }
-#upgrade-menu .up-note{ margin-top:18px; font-size:11px; letter-spacing:1px; color:rgba(223,246,255,0.55); }
 @media (max-width:640px){
   #upgrade-menu .up-card{ width:min(300px, 86vw); padding:14px; }
   #upgrade-menu .up-big{ font-size:22px; }
 }
 
-/* ---- mobile: abilities are in a pop-up menu ---- */
 #ability-toggle{
   position:fixed; right:24px; bottom:136px; z-index:13;
   padding:9px 14px; border-radius:18px;
@@ -706,9 +546,6 @@ html,body{
   flex-wrap:nowrap; align-items:stretch; z-index:14;
 }
 #ability-bar.menu .ability-chip{ padding:10px 14px; font-size:13px; text-align:left; touch-action:manipulation; }
-
-
-/* multiplayer */
 
 .online-count{
   display:inline-flex; align-items:center; gap:8px;
@@ -756,7 +593,6 @@ html,body{
 @keyframes feedLife{ 0%,85%{ opacity:1; } 100%{ opacity:0; } }
 @media (hover:none) and (pointer:coarse){ #chat-feed{ bottom:150px; } }
 
-/* Chat button (mobile) */
 #chat-button{
   position:fixed;
   left:max(14px, env(safe-area-inset-left));
@@ -775,3 +611,304 @@ html,body{
 }
 #chat-button:active{ background:rgba(255,157,92,0.5); }
 @media (pointer:coarse){ #chat-button{ display:block; } }
+
+#title-screen{
+  background:rgba(2,16,25,0.2);
+  backdrop-filter:blur(3px);
+  -webkit-backdrop-filter:blur(3px);
+  align-items:flex-start;
+  justify-content:flex-start;
+  overflow-y:auto;
+}
+#title-screen .title-content{
+  background:none; border:0; box-shadow:none;
+  display:flex; flex-direction:column; align-items:flex-start;
+  padding:0; margin:10vh 0 40px 8%;
+}
+.logo{
+  display:flex; margin:0; padding:10px 0 4px; line-height:1.05; letter-spacing:2px;
+  font-family:var(--title-font); font-weight:800;
+  font-size:clamp(70px, 11.5vw, 140px);
+  color:#f4f9fb;
+  text-shadow:0 4px 18px rgba(0,0,0,0.55);
+}
+.logo span{
+  display:inline-block;
+  animation:swell 4.5s ease-in-out infinite;
+  animation-delay:calc(var(--i) * -0.28s);
+}
+@keyframes swell{
+  0%, 100%{ transform:translateY(1px); }
+  50%{ transform:translateY(-3px); }
+}
+@media (prefers-reduced-motion:reduce){ .logo span{ animation:none; } }
+.tagline{
+  margin:14px 0 32px; font-size:15px; letter-spacing:4px; text-transform:uppercase;
+  font-family:'Roboto Mono', monospace; color:#fff; text-shadow:0 2px 6px rgba(0,0,0,0.8);
+}
+#title-screen .play-btn, #title-screen .options-btn{
+  width:280px; margin:0 0 14px; border-radius:40px;
+  font-family:var(--title-font); font-weight:800; letter-spacing:3px;
+}
+#title-screen .play-btn{ height:62px; font-size:22px; background:#ff9d5c; box-shadow:0 5px 0 #b95f2c; }
+#title-screen .options-btn{ height:52px; background:rgba(7,38,59,0.9); color:var(--foam); border:2px solid #9be8ff; box-shadow:none; }
+#title-screen .online-count{ margin-top:8px; padding:8px 16px; border-radius:20px; background:rgba(6,25,42,0.85); }
+#title-screen .version{
+  position:fixed; right:16px; bottom:12px; font-size:11px; font-family:'Roboto Mono', monospace;
+  color:#dff6ff; text-shadow:0 1px 4px #000;
+}
+#spectate{
+  position:fixed; left:50%; bottom:44px; transform:translateX(-50%);
+  display:flex; align-items:center; gap:12px; white-space:nowrap;
+  padding:8px 8px 8px 18px; border-radius:30px; background:rgba(6,25,42,0.85);
+  color:var(--foam); font:13px 'Roboto Mono', monospace;
+}
+#spectate[hidden]{ display:none; }
+#spectate button{
+  min-height:36px; padding:0 16px; border:0; border-radius:20px;
+  background:#ff9d5c; color:#000; font-weight:600; cursor:pointer;
+}
+@media (max-width:700px){
+  #title-screen{ justify-content:center; }
+  #title-screen .title-content{ align-items:center; margin:9vh 0 110px; }
+}
+@media (max-height:520px){
+  #title-screen .title-content{ margin-top:12px; }
+  .logo{ font-size:58px; }
+  .tagline{ margin:8px 0 14px; }
+  #title-screen .play-btn{ height:48px; }
+  #title-screen .options-btn{ height:42px; }
+  #spectate{ left:auto; right:12px; transform:none; bottom:36px; }
+}
+
+#options-screen{ overflow-y:auto; align-items:flex-start; }
+#options-screen .options-content{
+  width:min(420px, calc(100vw - 32px)); box-sizing:border-box; margin:auto; padding:22px;
+  text-align:left; border:1px solid rgba(155,232,255,0.35); border-radius:18px;
+  background:rgba(6,25,42,0.95); color:var(--foam); font:14px 'Roboto Mono', monospace;
+}
+.options-content h2{ margin:0 0 14px; font:800 28px var(--title-font); color:#fff; }
+.tabs{ display:flex; gap:6px; padding:4px; margin-bottom:12px; border-radius:12px; background:rgba(0,0,0,0.3); }
+.tabs .tab{ flex:1; min-height:40px; border:0; border-radius:9px; background:none; color:var(--foam); font:inherit; font-weight:600; cursor:pointer; }
+.tabs .tab.active{ background:#9be8ff; color:#06192a; }
+#options-screen section[hidden]{ display:none; }
+#options-screen .row{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:12px 0; border-bottom:1px solid rgba(223,246,255,0.12); }
+#options-screen output{ color:#9be8ff; }
+#options-screen input[type=range]{ width:100%; accent-color:#ff9d5c; }
+#options-screen select, #options-screen input[type=text]{
+  width:190px; max-width:60%; box-sizing:border-box; min-height:38px; padding:6px 10px;
+  border:1px solid rgba(223,246,255,0.3); border-radius:9px; background:#021019; color:var(--foam); font:inherit;
+}
+.switch input{ appearance:none; -webkit-appearance:none; position:relative; width:46px; height:26px; margin:0; border-radius:13px; background:#34495a; cursor:pointer; }
+.switch input::after{ content:''; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:left 0.15s; }
+.switch input:checked{ background:#ff9d5c; }
+.switch input:checked::after{ left:23px; }
+#options-screen .back-btn{ width:100%; margin:18px 0 0; border-radius:30px; }
+
+#dev-menu{
+  position:fixed; top:12px; right:12px; z-index:120; width:min(300px, calc(100vw - 24px));
+  max-height:calc(100vh - 24px); overflow-y:auto; box-sizing:border-box; padding:14px;
+  border:1px solid rgba(155,232,255,0.35); border-radius:14px;
+  background:rgba(6,25,42,0.94); color:var(--foam); font:12px 'Roboto Mono', monospace;
+}
+#dev-menu[hidden]{ display:none; }
+#dev-menu header{ display:flex; justify-content:space-between; align-items:center; font-size:14px; font-weight:600; }
+#dev-menu h3{ margin:12px 0 6px; font-size:10px; letter-spacing:2px; text-transform:uppercase; color:#9be8ff; }
+#dev-menu dl{ display:grid; grid-template-columns:auto 1fr; gap:3px 10px; margin:0; }
+#dev-menu dt{ opacity:0.7; }
+#dev-menu dd{ margin:0; text-align:right; }
+#dev-menu button{ min-height:34px; padding:0 10px; border:0; border-radius:8px; background:#17405c; color:var(--foam); font:inherit; cursor:pointer; }
+#dev-menu button:hover{ background:#215877; }
+#dev-menu .grid{ display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+#dev-menu .player{ display:flex; align-items:center; gap:6px; margin-bottom:6px; }
+#dev-menu .player span{ flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+#arrival{
+  position:fixed; left:50%; top:24%; transform:translateX(-50%); z-index:90; pointer-events:none;
+  white-space:nowrap; padding:10px 20px; border-radius:30px; background:rgba(6,25,42,0.9);
+  color:#fff; font:600 14px 'Roboto Mono', monospace;
+}
+#arrival[hidden]{ display:none; }
+
+@media (pointer:coarse){ #chat-feed{ bottom:calc(max(14px, env(safe-area-inset-bottom)) + 108px); } }
+
+/* ability list on touch screens: a sheet along the bottom you can scroll */
+.ability-close{ display:none; }
+#ability-bar.menu{
+  left:8px; right:8px; bottom:8px; margin-left:auto; max-width:520px; max-height:58vh; z-index:30;
+  display:none; grid-template-columns:1fr 1fr; align-content:start;
+  overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y; background:rgba(2,16,25,0.96);
+}
+#ability-bar.menu[style*="flex"]{ display:grid !important; }
+#ability-bar.menu .ability-chip{ touch-action:pan-y; min-height:44px; padding:8px 10px; font-size:12px; line-height:1.3; }
+#ability-bar.menu .ability-close{
+  display:block; grid-column:1 / -1; position:sticky; top:-10px; z-index:1; padding:11px;
+  background:#0a2231; color:var(--foam); border:1px solid rgba(223,246,255,0.45); border-radius:12px;
+  font-family:'Roboto Mono', monospace; font-size:13px; cursor:pointer;
+}
+
+#pvp-panel{
+  position:fixed; left:14px; top:238px; z-index:11;
+  display:none; flex-direction:column-reverse; align-items:center; gap:4px; font-family:'Roboto Mono', monospace;
+}
+#pvp-button{
+  padding:7px 14px; border-radius:16px; background:rgba(2,16,25,0.7); color:var(--foam);
+  border:1px solid rgba(223,246,255,0.45); font-family:inherit; font-size:12px; cursor:pointer;
+}
+#pvp-button.on{ border-color:#ff6b6b; color:#ff9b9b; }
+#pvp-hearts{ color:#ff6b7a; font-size:13px; letter-spacing:1px; white-space:nowrap; }
+#shoot-button{
+  position:fixed; right:22px; bottom:124px; width:66px; height:66px; border-radius:50%; z-index:11;
+  background:rgba(255,107,107,0.25); color:var(--foam); border:2px solid #ff6b6b;
+  font-family:'Roboto Mono', monospace; font-size:12px; touch-action:none; user-select:none;
+}
+#shoot-button[hidden]{ display:none; }
+@media (pointer:fine){ #shoot-button{ display:none; } }
+@media (pointer:coarse){ #ability-toggle{ bottom:200px; } }
+
+/* nothing floats over the open ability sheet */
+body.abilities-open #chat-button, body.abilities-open #fullscreen-button, body.abilities-open #shoot-button{ visibility:hidden; }
+
+#nessie-hud{ display:none; }
+@media (max-width:600px){ #nessie-hud{ top:230px; } }
+
+#typing-line{ position:fixed; left:14px; bottom:2px; z-index:6; pointer-events:none; font:italic 11px 'Roboto Mono', monospace; color:rgba(223,246,255,0.75); text-shadow:0 1px 3px rgba(0,0,0,0.9); }
+@media (pointer:coarse){ #typing-line{ bottom:calc(max(14px, env(safe-area-inset-bottom)) + 104px); left:90px; } }
+
+/* with a mouse, abilities wrap into a block that always fits on screen */
+#ability-bar:not(.menu){
+  flex-direction:row; flex-wrap:wrap; justify-content:flex-end; align-content:flex-start;
+  bottom:14px; width:min(620px, 66vw); max-height:calc(100vh - 130px); overflow-y:auto; pointer-events:none; gap:4px;
+}
+#ability-bar:not(.menu) .ability-chip{ pointer-events:auto; padding:4px 8px; font-size:11px; }
+.ability-chip.locked{ opacity:0.45; border-style:dashed; }
+
+#quest-line{ margin-top:6px; font-size:11px; letter-spacing:1px; color:#c7a4ff; }
+#quest-compass{ display:none; position:fixed; z-index:8; transform:translate(-50%,-50%); text-align:center; pointer-events:none; color:#c7a4ff; font:11px 'Roboto Mono', monospace; text-shadow:0 1px 4px rgba(0,0,0,0.9); }
+#quest-compass div{ font-size:18px; }
+#ultima-flash{ position:fixed; inset:0; z-index:40; pointer-events:none; opacity:0; }
+
+#cave-iris{ display:none; position:fixed; inset:0; z-index:39; pointer-events:none; }
+
+.ability-chip.majic{ border-color:#c77dff; color:#f0e2ff; }
+
+/* watery chat box: deep water, drifting light and rising bubbles */
+.command-container, #sage-box, #party-menu{
+  overflow:hidden; border:2px solid rgba(155,232,255,0.55); border-bottom:0; border-radius:26px 34px 0 0;
+  background:
+    radial-gradient(circle, transparent 3px, rgba(207,232,255,0.45) 4px, transparent 5.5px) 0 0/90px 120px,
+    radial-gradient(circle, transparent 1.5px, rgba(207,232,255,0.4) 2.5px, transparent 3.5px) 40px 60px/70px 80px,
+    repeating-linear-gradient(105deg, transparent 0 34px, rgba(155,232,255,0.1) 48px, transparent 62px 90px),
+    linear-gradient(rgba(30,120,168,0.82), rgba(5,28,56,0.94));
+  box-shadow:0 0 22px rgba(85,203,213,0.35), inset 0 6px 18px rgba(155,232,255,0.3);
+  animation:chat-water 9s linear infinite, chat-ripple 4s ease-in-out infinite;
+}
+.command-container #command-output, .command-container #command-input{ background:transparent; text-shadow:0 1px 3px #021426; }
+.command-container #command-input{ border-top:1px solid rgba(155,232,255,0.4); }
+@keyframes chat-water{
+  from{ background-position:0 0, 40px 60px, 0 0, 0 0; }
+  to{ background-position:0 -240px, 40px -180px, 186.35px 0, 0 0; }
+}
+@keyframes chat-ripple{ 50%{ border-radius:36px 22px 0 0; } }
+@media (prefers-reduced-motion: reduce){ .command-container, #sage-box, #party-menu{ animation:none; } }
+#sage-box{
+  position:fixed; z-index:40; transform:translate(-50%, -100%); width:max-content; max-width:min(260px, 80vw);
+  padding:10px 18px 12px; border-bottom:2px solid rgba(155,232,255,0.55); pointer-events:none;
+  color:#fff; font:13px/1.45 'Roboto Mono', monospace; text-align:center; text-shadow:0 1px 3px #021426;
+}
+#sage-box[hidden]{ display:none; }
+#sage-box b{ color:#e4d4ff; font-size:11px; letter-spacing:1px; }
+#sage-box p{ margin:4px 0 0; }
+#party-button, #party-menu{ position:fixed; right:10px; z-index:35; color:#fff; font:13px 'Roboto Mono', monospace; }
+#party-button{ top:45%; padding:8px 14px; border-radius:20px; border:1px solid rgba(155,232,255,0.55); background:rgba(8,30,52,0.75); cursor:pointer; }
+#party-menu{ top:calc(45% + 44px); transform:translateY(-50%); margin-top:-22px; right:90px; width:min(240px, 65vw); padding:14px; display:flex; flex-direction:column; gap:8px; border-bottom:2px solid rgba(155,232,255,0.55); }
+#party-menu[hidden], #party-button[hidden]{ display:none; }
+#party-menu p{ margin:0; }
+#party-menu input, #party-menu button{ font:inherit; color:#fff; padding:8px; border-radius:10px; border:1px solid rgba(155,232,255,0.5); background:rgba(3,18,36,0.7); }
+
+/* new ability: turning light, two shockwaves, bubbles flung out, then the name */
+#unlock-fx{ position:fixed; left:50%; top:40%; width:0; height:0; z-index:9999; pointer-events:none; color:#fff; font-family:'Roboto Mono', monospace; }
+#unlock-fx > *{ position:absolute; box-sizing:border-box; border-radius:50%; }
+#unlock-fx .rays{ width:520px; height:520px; margin:-260px; background:repeating-conic-gradient(rgba(255,226,138,0.35) 0 8deg, transparent 8deg 24deg);
+  -webkit-mask:radial-gradient(#000 10%, transparent 68%); mask:radial-gradient(#000 10%, transparent 68%); animation:unlock-rays 3s ease-out both; }
+#unlock-fx .wave{ width:300px; height:300px; margin:-150px; border:4px solid #9be8ff; animation:unlock-wave 1s ease-out both; }
+#unlock-fx .wave.two{ border-color:#ffd194; animation-delay:0.25s; }
+#unlock-fx em{ left:0; top:0; border:2px solid #cfe8ff; background:rgba(155,232,255,0.3); animation:unlock-bubble 1.4s ease-out both; }
+#unlock-fx .card{ left:0; top:0; width:max-content; max-width:86vw; padding:14px 26px; text-align:center; border-radius:24px; border:2px solid #ffe28a;
+  background:linear-gradient(rgba(30,120,168,0.95), rgba(5,28,56,0.96)); box-shadow:0 0 34px rgba(255,226,138,0.6); animation:unlock-card 3s ease both; }
+#unlock-fx .card > *{ display:block; }
+#unlock-fx .card b{ font-size:24px; color:#ffe28a; margin:4px 0; }
+#unlock-fx .card span{ font-size:12px; }
+@keyframes unlock-rays{ from{ opacity:0; transform:rotate(0) scale(0.2); } 20%,70%{ opacity:1; } to{ opacity:0; transform:rotate(100deg) scale(1.2); } }
+@keyframes unlock-wave{ from{ opacity:1; transform:scale(0); } to{ opacity:0; transform:scale(1.8); } }
+@keyframes unlock-bubble{ from{ opacity:1; transform:translate(-50%,-50%) scale(0.3); } to{ opacity:0; transform:translate(calc(var(--x) - 50%), calc(var(--y) - 50%)) scale(1); } }
+@keyframes unlock-card{ from{ opacity:0; transform:translate(-50%,-50%) scale(0.2); } 14%{ opacity:1; transform:translate(-50%,-50%) scale(1.15); } 22%,85%{ opacity:1; transform:translate(-50%,-50%) scale(1); } to{ opacity:0; transform:translate(-50%,-80%) scale(0.95); } }
+@media (prefers-reduced-motion: reduce){ #unlock-fx .rays, #unlock-fx .wave, #unlock-fx em{ display:none; } #unlock-fx .card{ animation:none; transform:translate(-50%,-50%); } }
+
+/* above the touch steering layer, or taps never arrive */
+#shoot-button, #ingame-options{ z-index:36; pointer-events:auto; }
+#ingame-options{ position:fixed; right:10px; top:calc(45% + 48px); z-index:36; padding:8px 14px; border-radius:20px; color:#fff; font:13px 'Roboto Mono', monospace; border:1px solid rgba(155,232,255,0.55); background:rgba(8,30,52,0.75); cursor:pointer; }
+#ingame-options[hidden], body.abilities-open #ingame-options{ display:none; }
+
+/* Options on top, Party under it, in the top right corner */
+#ingame-options, #party-button{ right:calc(10px + env(safe-area-inset-right, 0px)); width:88px; }
+#ingame-options{ top:calc(10px + env(safe-area-inset-top, 0px)); }
+#party-button{ top:calc(54px + env(safe-area-inset-top, 0px)); }
+#party-menu{ top:calc(98px + env(safe-area-inset-top, 0px)); right:10px; transform:none; margin:0; max-height:calc(100vh - 110px); overflow-y:auto; }
+/* in a cave the map has that corner, so stack underneath it */
+body:has(#dungeon-map[style*="block"]) #ingame-options{ top:calc(var(--under-map, 100px) + 8px); }
+body:has(#dungeon-map[style*="block"]) #party-button{ top:calc(var(--under-map, 100px) + 52px); }
+body:has(#dungeon-map[style*="block"]) #party-menu{ top:calc(var(--under-map, 100px) + 96px); }
+
+#gimmick-tag{ position:fixed; left:50%; top:52px; transform:translateX(-50%); z-index:9; width:max-content; max-width:70vw; text-align:center; pointer-events:none; color:#ffd194; font:12px 'Roboto Mono', monospace; background:rgba(2,16,25,0.7); padding:5px 12px; border-radius:12px; }
+#gimmick-dark{ position:fixed; inset:0; z-index:5; pointer-events:none; background:radial-gradient(circle at 50% 50%, transparent 90px, rgba(0,3,8,0.97) 210px); }
+#gimmick-tag[hidden], #gimmick-dark[hidden]{ display:none; }
+
+/* ---- phones and tablets ---- */
+@media (pointer:coarse){
+  body{ -webkit-tap-highlight-color:transparent; user-select:none; }
+  #hud{ padding:8px 12px; border-radius:16px; background:rgba(3,18,36,0.45); transform:scale(0.86); transform-origin:top left; }
+  #jump-button{ width:104px; height:104px; right:calc(18px + env(safe-area-inset-right, 0px)); bottom:calc(22px + env(safe-area-inset-bottom, 0px)); border-radius:50%; font:700 17px 'Roboto Mono', monospace; letter-spacing:1px; text-transform:uppercase; color:#fff; border:3px solid #9be8ff; background:radial-gradient(circle at 35% 30%, rgba(155,232,255,0.55), rgba(8,50,86,0.85)); box-shadow:0 0 20px rgba(85,203,213,0.45); }
+  #jump-button.battle{ border-color:#ffb36b; background:radial-gradient(circle at 35% 30%, rgba(255,194,140,0.7), rgba(150,55,20,0.9)); box-shadow:0 0 24px rgba(255,140,80,0.6); }
+  #jump-button:active{ transform:scale(0.92); }
+  #ability-toggle{ right:calc(132px + env(safe-area-inset-right, 0px)); bottom:calc(34px + env(safe-area-inset-bottom, 0px)); min-height:52px; padding:12px 18px; border-radius:26px; font-size:13px; }
+  #ability-bar.menu{ left:0; right:0; bottom:0; max-width:none; max-height:62vh; padding:14px 12px calc(14px + env(safe-area-inset-bottom, 0px)); gap:8px; border-radius:24px 24px 0 0; border-top:2px solid rgba(155,232,255,0.5); }
+  #ability-bar.menu .ability-chip{ min-height:52px; border-radius:16px; font-size:13px; }
+  #chat-button, #fullscreen-button{ background:rgba(8,30,52,0.75); }
+  .touch-knob{ width:64px; height:64px; border-radius:50%; border:2px solid rgba(155,232,255,0.8); background:radial-gradient(circle, rgba(155,232,255,0.35), transparent 70%); }
+  #ingame-options, #party-button{ min-height:40px; }
+}
+
+#boss-picker{ position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:45; width:min(520px, 92vw); max-height:76vh; overflow-y:auto; display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px; padding:14px; border-radius:20px; border:2px solid rgba(155,232,255,0.55); background:rgba(5,24,48,0.96); }
+#boss-picker[hidden]{ display:none; }
+#boss-picker button{ min-height:46px; padding:8px; border-radius:12px; border:1px solid rgba(155,232,255,0.45); background:rgba(20,70,110,0.7); color:#fff; font:12px 'Roboto Mono', monospace; cursor:pointer; }
+
+/* boss openings: letterbox bars and the boss's name */
+#boss-cut{ position:fixed; inset:0; z-index:80; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; color:#fff; font-family:'Roboto Mono', monospace; text-align:center; cursor:pointer; }
+#boss-cut[hidden]{ display:none; }
+#boss-cut::before, #boss-cut::after{ content:''; position:absolute; left:0; right:0; height:11vh; background:#000; animation:cut-bar 0.5s ease both; }
+#boss-cut::before{ top:0; } #boss-cut::after{ bottom:0; }
+#boss-cut .words{ margin:0 16px 14vh; text-shadow:0 2px 10px #000, 0 0 4px #000; animation:cut-words 0.9s ease 0.7s both; }
+#boss-cut b{ display:block; font-size:clamp(22px, 6vw, 40px); letter-spacing:2px; text-transform:uppercase; color:#ffd194; }
+#boss-cut p{ margin:8px 0; font-size:14px; }
+#boss-cut small{ opacity:0.7; font-size:11px; }
+@keyframes cut-bar{ from{ height:0; } }
+@keyframes cut-words{ from{ opacity:0; transform:translateY(20px); letter-spacing:6px; } }
+body.cutting #hud, body.cutting #touch-controls, body.cutting #ability-banner, body.cutting #ability-bar, body.cutting #ability-toggle, body.cutting #chat-button, body.cutting #fullscreen-button, body.cutting #party-button, body.cutting #ingame-options, body.cutting #dungeon-map, body.cutting #gimmick-tag{ visibility:hidden; }
+body.cutting [id*="cave-hud"], body.cutting [id*="boss-hud"]{ visibility:hidden; }
+
+/* new ability: the camera leans in on you */
+#pixi-root canvas{ transition:transform 0.7s cubic-bezier(0.3,0.8,0.3,1); }
+body.closeup #pixi-root canvas{ transform:scale(2) rotate(-9deg); }
+#ability-scene{ position:fixed; inset:0; z-index:9000; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; color:#fff; font-family:'Roboto Mono', monospace; text-align:center; text-shadow:0 2px 10px #000, 0 0 4px #000; cursor:pointer; }
+#ability-scene[hidden]{ display:none; }
+#ability-scene::before, #ability-scene::after{ content:''; position:absolute; left:0; right:0; height:12vh; background:#000; animation:cut-bar 0.5s ease both; }
+#ability-scene::before{ top:0; } #ability-scene::after{ bottom:0; }
+#ability-scene .words{ margin-bottom:15vh; animation:cut-words 0.8s ease 0.5s both; }
+#ability-scene b{ display:block; font-size:clamp(24px, 7vw, 42px); color:#ffe28a; text-transform:uppercase; margin:4px 0 8px; }
+#ability-scene span{ font-size:11px; opacity:0.7; }
+@media (prefers-reduced-motion: reduce){ #pixi-root canvas{ transition:none; } body.closeup #pixi-root canvas{ transform:none; } }
+body.cutting #cave-compass{ visibility:hidden; }
+#ability-scene button{ min-height:52px; padding:12px 40px; border-radius:30px; border:2px solid #ffe28a; background:rgba(8,40,70,0.9); color:#fff; font:700 16px 'Roboto Mono', monospace; letter-spacing:1px; cursor:pointer; }
+#ability-scene button[hidden]{ display:block; visibility:hidden; }
+body.cutting [id*="pvp"]{ visibility:hidden; }

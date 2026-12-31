@@ -4,7 +4,20 @@
   "description": "mocean - watery worldy (with online multiplayer)",
   "private": true,
   "license": "MIT",
-  "scripts": { "start": "node server.js" },
-  "dependencies": { "ws": "^8.18.0" },
-  "engines": { "node": ">=18" }
+  "scripts": {
+    "start": "node server.js",
+    "build": "tsc -p src/client && tsc -p src/server",
+    "watch:client": "tsc -p src/client --watch"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/ws": "^8.18.2",
+    "typescript": "~5.9"
+  }
 }

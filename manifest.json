@@ -1,0 +1,9 @@
+{
+  "name": "mocean",
+  "short_name": "mocean",
+  "start_url": "./",
+  "display": "fullscreen",
+  "background_color": "#07151e",
+  "theme_color": "#07151e",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
